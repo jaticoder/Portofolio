@@ -716,6 +716,22 @@ const achievements = [
     date: "October 2026",
     thumb: "assets/sertifikat/upc-thumb.jpg",
     image: "assets/sertifikat/upc.jpg"
+  },
+  {
+    badge: "Participant",
+    title: "Powerful Persona Class",
+    org: "UNTAN INSPIRE: Self-Development Training, LSP UNTAN & Empat Pilar Learning Centre",
+    date: "21 November 2026",
+    thumb: "assets/sertifikat/powerful-persona-thumb.jpg",
+    image: "assets/sertifikat/powerful-persona.jpg"
+  },
+  {
+    badge: "Jago Koding",
+    title: "Programming Logic Fundamentals",
+    org: "Kodingmu.id",
+    date: "2 December 2026",
+    thumb: "assets/sertifikat/jago-koding-thumb.jpg",
+    image: "assets/sertifikat/jago-koding.jpg"
   }
 ];
 
