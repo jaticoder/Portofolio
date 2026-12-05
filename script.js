@@ -750,7 +750,9 @@ const closeLightbox = () => {
 };
 
 if (achGrid && lightbox) {
-  achievements.forEach((a) => {
+  let cur = 0, suppressClick = false;               // cur = nomor sertifikat yang sedang di tengah
+  const goTo = (idx, user) => carousel.goTo(idx, user);
+  achievements.forEach((a, i) => {
     const card = document.createElement("article");
     card.className = "card glass achv";
     card.tabIndex = 0;
@@ -772,16 +774,117 @@ if (achGrid && lightbox) {
       card.style.setProperty("--my", e.clientY - r.top + "px");
     });
     const open = () => openLightbox(a.image, `Certificate: ${a.badge}, ${a.title}`);
-    card.addEventListener("click", open);
-    card.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
+    const activate = () => {                        // kartu tengah: buka sertifikat. Kartu samping: geser jadi tengah
+      if (suppressClick) { suppressClick = false; return; }
+      if (i === cur) open(); else goTo(i, true);
+    };
+    card.addEventListener("click", activate);
+    card.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); activate(); } });
 
     const thumb = card.querySelector(".thumb");      // skeleton shimmer sampai gambar siap
     const img = new Image();
+    img.draggable = false;                          // supaya menarik dengan mouse menggeser carousel, bukan menyeret gambar
     img.alt = `Certificate: ${a.title}`;
     img.onload = () => { thumb.innerHTML = ""; thumb.appendChild(img); thumb.classList.remove("skeleton"); };
     img.onerror = () => thumb.classList.remove("skeleton");
     img.src = a.thumb;
   });
+  // ===== CAROUSEL SERTIFIKAT: tiga kartu sejajar, tengah jadi fokus, bisa digeser dan jalan sendiri =====
+  const AUTO_MS = 4500;                             // jeda pindah otomatis (milidetik). Isi 0 kalau tidak mau otomatis
+  const cards = [...achGrid.children];
+  const n = cards.length;
+  const lastO = new Array(n).fill(0);               // posisi terakhir tiap kartu (0 = tengah, ±1 = samping, ±2 = tersembunyi)
+  const dotsEl = document.getElementById("cert-dots");
+  const dots = achievements.map((a, i) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "cc-dot";
+    b.setAttribute("aria-label", `Show certificate ${i + 1}: ${a.title}`);
+    b.addEventListener("click", () => goTo(i, true));
+    dotsEl.appendChild(b);
+    return b;
+  });
+
+  const layout = (delta) => {
+    const dir = Math.sign(delta) || 1;
+    if (delta) {                                    // kartu yang sedang tersembunyi dipindah diam-diam ke sisi tempat ia akan masuk
+      cards.forEach((c, i) => {
+        if (Math.abs(lastO[i]) >= 2) { c.style.transition = "none"; c.style.setProperty("--o", 2 * dir); lastO[i] = 2 * dir; }
+      });
+      void achGrid.offsetWidth;                     // paksa browser menerapkan posisi itu lebih dulu
+      cards.forEach((c) => { c.style.transition = ""; });
+    }
+    cards.forEach((c, i) => {
+      let o = ((i - cur) % n + n) % n;
+      if (o > n / 2) o -= n;
+      if (Math.abs(o) >= 2) {
+        if (delta) o = Math.abs(lastO[i]) <= 1 ? -2 * dir : lastO[i];   // yang baru keluar menyingkir ke belakang, yang sudah sembunyi tetap
+        else o = Math.sign(o) * 2;
+      }
+      lastO[i] = o;
+      c.style.setProperty("--o", o);
+      c.classList.toggle("is-c", o === 0);
+      c.classList.toggle("is-s", Math.abs(o) === 1);
+      c.classList.toggle("is-x", Math.abs(o) >= 2);
+      c.tabIndex = o === 0 ? 0 : -1;
+      c.setAttribute("aria-hidden", Math.abs(o) >= 2 ? "true" : "false");
+    });
+    dots.forEach((d, i) => { d.classList.toggle("on", i === cur); d.setAttribute("aria-current", i === cur ? "true" : "false"); });
+  };
+
+  let timer = null, hoverPause = false, inView = true, dragPause = false;
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const certPanel = document.getElementById("panel-certificates");
+  const tick = () => {
+    if (hoverPause || dragPause || !inView || document.hidden || !lightbox.hidden) return;
+    if (certPanel && !certPanel.classList.contains("on")) return;      // tab Certificates sedang tidak dibuka
+    carousel.goTo(cur + 1, false);                  // geser otomatis: kartu berikutnya masuk dari kanan
+  };
+  const restart = () => { clearInterval(timer); if (AUTO_MS > 0 && !reduceMotion && n > 1) timer = setInterval(tick, AUTO_MS); };
+
+  const carousel = {
+    goTo(idx, user) {
+      const target = ((idx % n) + n) % n;
+      let delta = ((target - cur) % n + n) % n;
+      if (delta > n / 2) delta -= n;
+      if (!delta) return;
+      cur = target;
+      layout(delta);
+      if (user) restart();                          // setelah digeser manual, hitung ulang jeda otomatisnya
+    }
+  };
+
+  if (n > 1) {
+    document.getElementById("cert-prev").addEventListener("click", () => goTo(cur - 1, true));
+    document.getElementById("cert-next").addEventListener("click", () => goTo(cur + 1, true));
+    achGrid.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft") { e.preventDefault(); goTo(cur - 1, true); }
+      if (e.key === "ArrowRight") { e.preventDefault(); goTo(cur + 1, true); }
+    });
+    // geser dengan jari atau mouse (tarik ke kiri = berikutnya)
+    let sx = 0, sy = 0, down = false, moved = false;
+    achGrid.addEventListener("pointerdown", (e) => { if (e.pointerType === "mouse" && e.button !== 0) return; down = true; moved = false; sx = e.clientX; sy = e.clientY; dragPause = true; });
+    addEventListener("pointermove", (e) => { if (down && Math.abs(e.clientX - sx) > 10) moved = true; });
+    const release = (e) => {
+      if (!down) return;
+      down = false; dragPause = false;
+      const dx = e.clientX - sx, dy = e.clientY - sy;
+      if (e.type === "pointerup" && Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) { goTo(cur + (dx < 0 ? 1 : -1), true); suppressClick = true; setTimeout(() => { suppressClick = false; }, 60); }
+      else if (moved) { suppressClick = true; setTimeout(() => { suppressClick = false; }, 60); }
+    };
+    addEventListener("pointerup", release);
+    addEventListener("pointercancel", release);
+    // jeda otomatis saat kursor di atas carousel atau ada elemen yang difokuskan
+    achGrid.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") hoverPause = true; });
+    achGrid.addEventListener("pointerleave", () => { hoverPause = false; });
+    achGrid.addEventListener("focusin", () => { hoverPause = true; });
+    achGrid.addEventListener("focusout", () => { hoverPause = false; });
+    if ("IntersectionObserver" in window) new IntersectionObserver((en) => { inView = en[0].isIntersecting; }, { threshold: 0.2 }).observe(achGrid);
+  }
+  achGrid.classList.add("no-anim");                 // susunan awal tanpa animasi
+  layout(0);
+  requestAnimationFrame(() => requestAnimationFrame(() => achGrid.classList.remove("no-anim")));
+  restart();
+
   lightbox.addEventListener("click", (e) => { if (e.target !== lbImg) closeLightbox(); });
   addEventListener("keydown", (e) => { if (e.key === "Escape" && !lightbox.hidden) closeLightbox(); });
 }
