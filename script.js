@@ -765,6 +765,15 @@ if (achGrid && lightbox) {
         <h3>${a.title}</h3>
         <p>${a.org}<br>${a.date}</p>
         <div class="card-links"><span class="btn btn-ghost">View certificate</span></div>
+        <div class="sk-body" aria-hidden="true">
+          <span class="sk sk-pill skeleton"></span>
+          <span class="sk sk-title skeleton"></span>
+          <span class="sk sk-title short skeleton"></span>
+          <span class="sk sk-line skeleton"></span>
+          <span class="sk sk-line skeleton"></span>
+          <span class="sk sk-line xshort skeleton"></span>
+          <span class="sk sk-btn skeleton"></span>
+        </div>
       </div>`;
     achGrid.appendChild(card);
 
@@ -789,11 +798,12 @@ if (achGrid && lightbox) {
     img.onerror = () => thumb.classList.remove("skeleton");
     img.src = a.thumb;
   });
-  // ===== CAROUSEL SERTIFIKAT: tiga kartu sejajar, tengah jadi fokus, bisa digeser dan jalan sendiri =====
+  // ===== CAROUSEL SERTIFIKAT: tiga kartu sejajar, tengah jadi fokus, bisa diseret dan jalan sendiri =====
   const AUTO_MS = 4500;                             // jeda pindah otomatis (milidetik). Isi 0 kalau tidak mau otomatis
+  const GAP = 0.82;                                 // jarak kartu samping dari tengah, dalam lebar kartu. Harus sama dengan 82% di style.css
   const cards = [...achGrid.children];
   const n = cards.length;
-  const lastO = new Array(n).fill(0);               // posisi terakhir tiap kartu (0 = tengah, ±1 = samping, ±2 = tersembunyi)
+  const lastO = new Array(n).fill(0);               // posisi tiap kartu (0 = tengah, ±1 = samping, ±2 = tersembunyi)
   const dotsEl = document.getElementById("cert-dots");
   const dots = achievements.map((a, i) => {
     const b = document.createElement("button");
@@ -804,24 +814,34 @@ if (achGrid && lightbox) {
     return b;
   });
 
-  const layout = (delta) => {
+  // rupa kartu menurut jaraknya dari tengah (a = 0 tengah, 1 samping, 2 hilang). Dipakai saat diseret supaya perubahannya mengalir
+  const look = (a) => ({
+    s: a <= 1 ? 1 - 0.16 * a : Math.max(0.7, 0.84 - 0.14 * (a - 1)),
+    op: a <= 1 ? 1 - 0.5 * a : Math.max(0, 0.5 - 0.5 * (a - 1)),
+    br: a <= 1 ? 1 - 0.32 * a : 0.68
+  });
+
+  // fromDrag: kartu baru saja dilepas dari seretan, jadi posisi visualnya dijaga supaya tidak melompat
+  const layout = (delta, fromDrag = false, dragDx = 0, pitch = 0) => {
     const dir = Math.sign(delta) || 1;
-    if (delta) {                                    // kartu yang sedang tersembunyi dipindah diam-diam ke sisi tempat ia akan masuk
+    if (delta && !fromDrag) {                       // kartu yang sedang tersembunyi dipindah diam-diam ke sisi tempat ia akan masuk
       cards.forEach((c, i) => {
         if (Math.abs(lastO[i]) >= 2) { c.style.transition = "none"; c.style.setProperty("--o", 2 * dir); lastO[i] = 2 * dir; }
       });
       void achGrid.offsetWidth;                     // paksa browser menerapkan posisi itu lebih dulu
       cards.forEach((c) => { c.style.transition = ""; });
     }
+    const before = lastO.slice();
     cards.forEach((c, i) => {
       let o = ((i - cur) % n + n) % n;
       if (o > n / 2) o -= n;
       if (Math.abs(o) >= 2) {
-        if (delta) o = Math.abs(lastO[i]) <= 1 ? -2 * dir : lastO[i];   // yang baru keluar menyingkir ke belakang, yang sudah sembunyi tetap
+        if (delta) o = Math.abs(before[i]) <= 1 ? -2 * dir : before[i];   // yang baru keluar menyingkir ke belakang, yang sudah sembunyi tetap
         else o = Math.sign(o) * 2;
       }
       lastO[i] = o;
       c.style.setProperty("--o", o);
+      c.style.setProperty("--dx", fromDrag ? ((before[i] - o) * pitch + dragDx) + "px" : "0px");
       c.classList.toggle("is-c", o === 0);
       c.classList.toggle("is-s", Math.abs(o) === 1);
       c.classList.toggle("is-x", Math.abs(o) >= 2);
@@ -860,19 +880,75 @@ if (achGrid && lightbox) {
       if (e.key === "ArrowLeft") { e.preventDefault(); goTo(cur - 1, true); }
       if (e.key === "ArrowRight") { e.preventDefault(); goTo(cur + 1, true); }
     });
-    // geser dengan jari atau mouse (tarik ke kiri = berikutnya)
-    let sx = 0, sy = 0, down = false, moved = false;
-    achGrid.addEventListener("pointerdown", (e) => { if (e.pointerType === "mouse" && e.button !== 0) return; down = true; moved = false; sx = e.clientX; sy = e.clientY; dragPause = true; });
-    addEventListener("pointermove", (e) => { if (down && Math.abs(e.clientX - sx) > 10) moved = true; });
-    const release = (e) => {
-      if (!down) return;
-      down = false; dragPause = false;
+
+    // ---- seret: kartu mengikuti jari atau mouse, lepas = kartu terdekat jadi tengah ----
+    let sx = 0, sy = 0, lastX = 0, lastT = 0, vx = 0, pid = null, pitch = 0, curDx = 0;
+    let down = false, dragging = false;
+    const applyDrag = (dx) => {
+      curDx = dx;
+      const t = dx / pitch, sg = dx < 0 ? -1 : 1;
+      cards.forEach((c, i) => {
+        if (Math.abs(lastO[i]) >= 2 && lastO[i] !== -2 * sg) {            // kartu tersembunyi menunggu di sisi tempat ia akan masuk
+          lastO[i] = -2 * sg; c.style.setProperty("--o", lastO[i]);
+        }
+        const a = Math.abs(lastO[i] + t), L = look(a);
+        c.style.setProperty("--dx", dx + "px");
+        c.style.setProperty("--s", L.s); c.style.setProperty("--op", L.op); c.style.setProperty("--br", L.br);
+        c.style.zIndex = String(10 - Math.round(a * 4));
+      });
+    };
+    const settle = (steps, dx) => {
+      if (steps) { cur = ((cur + steps) % n + n) % n; layout(steps, true, dx, pitch); }   // fase 1: ganti nomor posisi tanpa lompatan visual
+      void achGrid.offsetWidth;
+      achGrid.classList.remove("dragging");                                              // fase 2: animasi menyala, semua meluncur ke posisi akhir
+      cards.forEach((c) => {
+        c.style.setProperty("--dx", "0px");
+        ["--s", "--op", "--br"].forEach((p) => c.style.removeProperty(p));
+        c.style.zIndex = "";
+      });
+      if (!steps) { /* kembali ke tempat semula */ }
+      dots.forEach((d, i) => d.classList.toggle("on", i === cur));
+    };
+    achGrid.addEventListener("pointerdown", (e) => {
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      down = true; dragging = false;
+      sx = lastX = e.clientX; sy = e.clientY; lastT = performance.now(); vx = 0; pid = e.pointerId;
+      dragPause = true;
+    });
+    addEventListener("pointermove", (e) => {
+      if (!down || e.pointerId !== pid) return;
       const dx = e.clientX - sx, dy = e.clientY - sy;
-      if (e.type === "pointerup" && Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) { goTo(cur + (dx < 0 ? 1 : -1), true); suppressClick = true; setTimeout(() => { suppressClick = false; }, 60); }
-      else if (moved) { suppressClick = true; setTimeout(() => { suppressClick = false; }, 60); }
+      if (!dragging) {
+        if (Math.abs(dx) < 6 || Math.abs(dx) < Math.abs(dy)) return;       // belum cukup jauh, atau gerakannya lebih ke atas-bawah
+        dragging = true;
+        pitch = cards[cur].offsetWidth * GAP;
+        achGrid.classList.add("dragging");
+        try { achGrid.setPointerCapture(pid); } catch (err) { /* tidak apa-apa */ }
+      }
+      const now = performance.now();
+      vx = (e.clientX - lastX) / Math.max(1, now - lastT);                 // kecepatan (piksel per milidetik) untuk lemparan cepat
+      lastX = e.clientX; lastT = now;
+      applyDrag(Math.max(-pitch * 1.6, Math.min(pitch * 1.6, dx)));
+    });
+    const release = (e) => {
+      if (!down || e.pointerId !== pid) return;
+      down = false; dragPause = false;
+      try { achGrid.releasePointerCapture(pid); } catch (err) { /* tidak apa-apa */ }
+      if (!dragging) return;
+      dragging = false;
+      suppressClick = true; setTimeout(() => { suppressClick = false; }, 60);   // jangan anggap lepasan seretan sebagai klik
+      let steps = e.type === "pointercancel" ? 0 : Math.round(-curDx / pitch);
+      if (!steps && e.type === "pointerup") {
+        if (Math.abs(curDx) > pitch * 0.18) steps = curDx < 0 ? 1 : -1;     // geser agak jauh = pindah satu kartu
+        else if (Math.abs(vx) > 0.45) steps = vx < 0 ? 1 : -1;              // lemparan cepat walau pendek
+      }
+      steps = Math.max(-2, Math.min(2, steps));
+      settle(steps, curDx);
+      restart();
     };
     addEventListener("pointerup", release);
     addEventListener("pointercancel", release);
+
     // jeda otomatis saat kursor di atas carousel atau ada elemen yang difokuskan
     achGrid.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") hoverPause = true; });
     achGrid.addEventListener("pointerleave", () => { hoverPause = false; });

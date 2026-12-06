@@ -934,7 +934,7 @@ html, body { overflow-x: clip; }
 .cert-stage { position: relative; display: grid; justify-items: center; align-items: start; padding: 6px 0 14px; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
 .cert-stage > .achv {
   grid-area: 1 / 1; width: min(430px, 74vw);
-  transform: translateX(calc(var(--o, 0) * 82%)) scale(var(--s, 1));   /* 82% = jarak kartu samping dari tengah. Perbesar kalau mau lebih renggang */
+  transform: translateX(calc(var(--o, 0) * 82% + var(--dx, 0px))) scale(var(--s, 1));   /* 82% = jarak kartu samping dari tengah (samakan dengan GAP di script.js) */
   opacity: var(--op, 1); filter: brightness(var(--br, 1));
   transition: transform .7s cubic-bezier(.22, .9, .28, 1), opacity .5s, filter .5s, border-color .3s, translate .3s;
   will-change: transform, opacity;
@@ -946,8 +946,23 @@ html, body { overflow-x: clip; }
 .cert-stage > .achv.is-x { --s: .7; --op: 0; z-index: 1; pointer-events: none; transition: transform 0s .55s, opacity .5s, filter .5s; }
 .cert-stage.no-anim > .achv { transition: none !important; }
 .cert-stage img { -webkit-user-drag: none; }
-.cert-stage .achv .card-body { max-height: 380px; transition: max-height .6s cubic-bezier(.22, .9, .28, 1), opacity .4s, padding .6s; }
-.cert-stage .achv:not(.is-c) .card-body { max-height: 0; opacity: 0; padding-top: 0; padding-bottom: 0; overflow: hidden; }   /* kartu samping hanya menampilkan gambar */
+
+.cert-stage.dragging > .achv { transition: none !important; }           /* saat diseret, kartu menempel ke jari tanpa animasi */
+.cert-stage { cursor: grab; }
+.cert-stage.dragging, .cert-stage.dragging * { cursor: grabbing !important; }
+
+/* deskripsi kartu samping berupa skeleton shimmer; teks aslinya muncul begitu kartu sampai di tengah */
+.cert-stage .achv .card-body > :not(.sk-body) { transition: opacity .45s .12s; }
+.cert-stage .achv:not(.is-c) .card-body > :not(.sk-body) { opacity: 0; transition-delay: 0s; }
+.sk-body { position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; gap: 10px; padding: 16px 18px 18px; pointer-events: none; opacity: 0; transition: opacity .45s; }
+.cert-stage .achv:not(.is-c) .sk-body { opacity: 1; transition-delay: .1s; }
+.sk-body .sk { display: block; flex: none; border-radius: 8px; }
+.sk-pill { width: 84px; height: 24px; border-radius: 999px !important; }
+.sk-title { width: 92%; height: 20px; }
+.sk-title.short { width: 64%; }
+.sk-line { width: 88%; height: 13px; }
+.sk-line.xshort { width: 46%; }
+.sk-btn { width: 138px; height: 34px; margin-top: auto; border-radius: 999px !important; }
 
 .cc-controls { display: flex; justify-content: center; align-items: center; gap: 22px; margin-top: 10px; }
 .cc-nav { display: grid; place-items: center; width: 42px; height: 42px; padding: 0; border-radius: 50%; color: var(--text); cursor: pointer;
@@ -960,4 +975,4 @@ html, body { overflow-x: clip; }
 .cc-dot { position: relative; width: 9px; height: 9px; padding: 0; border: 0; border-radius: 99px; background: rgba(255, 255, 255, .25); cursor: pointer; transition: width .35s cubic-bezier(.3, 1.4, .5, 1), background .3s; }
 .cc-dot::before { content: ""; position: absolute; inset: -10px -4px; }      /* area sentuh lebih besar */
 .cc-dot.on { width: 28px; background: linear-gradient(90deg, var(--blue), var(--cyan)); }
-@media (prefers-reduced-motion: reduce) { .cert-stage > .achv, .cert-stage .achv .card-body { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .cert-stage > .achv, .sk-body, .cert-stage .achv .card-body > * { transition: none; } }
