@@ -80,7 +80,7 @@ const folders = [
       {
         title: "Jadi Dev",
         badge: "Beta",
-        desc: "A short quiz for Informatics students who aren't sure which specialization group to pick. Twelve casual questions lead to a matching group, a specific role, career paths, and three first steps to try this week.",
+        desc: "A short quiz for Computer Science students who aren't sure which specialization group to pick. Twelve casual questions lead to a matching group, a specific role, career paths, and three first steps to try this week.",
         tools: ["HTML", "CSS", "JavaScript", "Google Apps Script"],
         thumb: "assets/Web/jadidev-start-thumb.jpg",   // gambar kartu di jendela folder
         peek: "assets/Web/jadidev-cover.jpg",          // gambar 4:5 yang mengintip dari sampul folder (kalau tidak diisi, memakai thumb)
@@ -112,7 +112,7 @@ const folders = [
       {
         title: "Compile & Conquer",
         badge: "In development",
-        desc: "A 2D pixel-art browser game for learning C++. Every level has one boss: write the program correctly and the boss goes down. Made for fellow Informatics freshmen who are just starting to code.",
+        desc: "A 2D pixel-art browser game for learning C++. Every level has one boss: write the program correctly and the boss goes down. Made for fellow Computer Science freshmen who are just starting to code.",
         tools: ["HTML", "CSS", "JavaScript"],
         thumb: "assets/Web/compile-menu-thumb.jpg",   // gambar kartu di jendela folder
         peek: "assets/Web/compile-cover.jpg",          // gambar 4:5 yang mengintip dari sampul folder (kalau tidak diisi, memakai thumb)
@@ -712,7 +712,7 @@ const achievements = [
   {
     badge: "Participant",
     title: "UNTAN Programming Contest VI",
-    org: "Informatics Student Association (HMIF), Universitas Tanjungpura",
+    org: "Computer Science Student Association (HMIF), Universitas Tanjungpura",
     date: "October 2026",
     thumb: "assets/sertifikat/upc-thumb.jpg",
     image: "assets/sertifikat/upc.jpg"
