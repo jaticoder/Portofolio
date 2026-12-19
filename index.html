@@ -4,334 +4,285 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Jati Wisnu | Portfolio</title>
-  <meta name="description" content="Portfolio of Jati Wisnu, an Computer Science student who makes games.">
+  <meta name="description" content="Portfolio of Jati Wisnu, a Computer Science student who makes games.">
   <meta property="og:title" content="Jati Wisnu | Portfolio">
   <meta property="og:description" content="I'm Jati, and these are the games I make.">
+  <meta name="theme-color" content="#e5001c">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=Figtree:wght@400;600&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Abril+Fatface&family=Playfair+Display:wght@900&family=Rubik+Mono+One&family=Permanent+Marker&family=Special+Elite&family=Bungee&family=Barlow+Condensed:ital,wght@0,600;0,700;1,700;1,800&family=Barlow:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+  <script>document.documentElement.classList.add("js")</script>
 </head>
 <body>
-  <!-- LOADING AWAL: skeleton shimmer, hilang otomatis setelah gambar siap (diatur script.js) -->
+
+  <!-- PRELOADER: layar merah, bintang berputar, lalu shutter terbuka -->
   <div class="preloader" id="preloader" aria-hidden="true">
-    <div class="pl-nav skeleton"></div>
-    <div class="pl-hero">
-      <div class="pl-left"><div class="pl-line sm skeleton"></div><div class="pl-line xl skeleton"></div><div class="pl-line xl skeleton"></div><div class="pl-line md skeleton"></div></div>
-      <div class="pl-photo skeleton"></div>
-      <div class="pl-right"><div class="pl-line skeleton"></div><div class="pl-line skeleton"></div><div class="pl-line short skeleton"></div><div class="pl-icons"><i class="skeleton"></i><i class="skeleton"></i><i class="skeleton"></i><i class="skeleton"></i><i class="skeleton"></i></div><div class="pl-btn skeleton"></div></div>
+    <div class="pl-half pl-top"></div>
+    <div class="pl-half pl-bot"></div>
+    <div class="pl-center">
+      <svg class="pl-star" viewBox="0 0 100 100"><path d="M50 4l13 30 33 3-25 22 8 32-29-17-29 17 8-32-25-22 33-3z"/></svg>
+      <p class="ransom" data-ransom="NOW LOADING"></p>
+      <div class="pl-bar"><i></i></div>
+      <p class="pl-press" id="pl-press">Press any key</p>
     </div>
   </div>
-  <script>setTimeout(function(){var p=document.getElementById("preloader");if(p)p.classList.add("done")},6000)</script>
-  <div class="bg" aria-hidden="true"></div>
-  <div class="grid-glow" id="grid-glow" aria-hidden="true"></div>
-  <div class="progress" aria-hidden="true"></div>
-  <div class="ambient" id="ambient" aria-hidden="true"><i class="orb o1"></i><i class="orb o2"></i></div>
 
-  <!-- RAIL SAMPING (hanya tampil di layar lebar, setelah melewati hero) -->
-  <aside class="rail rail-l" aria-label="Section navigation">
-    <ul>
-      <li><a href="#home"><b>01</b><span>Home</span></a></li>
-      <li><a href="#about"><b>02</b><span>About</span></a></li>
-      <li><a href="#portfolio"><b>03</b><span>Portfolio</span></a></li>
-      <li><a href="#contact"><b>04</b><span>Contact</span></a></li>
-    </ul>
-  </aside>
-  <aside class="rail rail-r" aria-label="Info and links">
-    <p class="rr-vert">Game Developer · Computer Science Student</p>
-    <a class="rr-now" href="#portfolio" data-open-tab="projects" style="--p: 60" aria-label="Now building: Ojol Rush"><span class="rr-panel" aria-hidden="true"><span class="rr-top"><b>Ojol Rush Game</b><i></i></span><span class="rr-bar"><span></span></span><em>Now building · Unity</em></span><span class="rr-orb"><svg class="rr-ring" viewBox="0 0 44 44" aria-hidden="true"><defs><linearGradient id="rrGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b6cff"/><stop offset="1" stop-color="#22c7e6"/></linearGradient></defs><circle class="rr-ring-bg" cx="22" cy="22" r="20"/><circle class="rr-ring-fg" cx="22" cy="22" r="20" pathLength="100"/></svg><span class="rr-thumb"><img src="assets/ojol-rush.png" alt="" onerror="this.remove()"></span></span></a>
-    <ul class="rr-social">
-      <li><a href="https://github.com/jaticoder" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><img src="assets/icons/github.png" alt="GitHub"></a></li>
-      <li><a href="https://www.instagram.com/jatiwisnuu?xtok=cjZzdmtuZ3VtNGtm" target="_blank" rel="noopener" aria-label="Instagram" title="Instagram"><img src="assets/icons/instagram.png" alt="Instagram"></a></li>
-      <li><a href("https://discord.com/users/1157973995778474084") target="_blank" rel="noopener" aria-label("Discord") title("Discord")><img src("assets/icons/discord.png") alt("Discord")></a></li>
-      <li><a href="https://steamcommunity.com/id/advegation" target="_blank" rel="noopener" aria-label="Steam" title="Steam"><img src="assets/icons/steam.png" alt="Steam"></a></li>
-      <li><a href="https://jatiw-studio.itch.io/" target="_blank" rel="noopener" aria-label="itch.io" title="itch.io"><img src="assets/icons/itchio.png" alt="itch.io"></a></li>
-    </ul>
-  </aside>
+  <!-- Layer efek -->
+  <div class="shutter" id="shutter" aria-hidden="true"><i class="wp wp-w"></i><i class="wp wp-r"></i><i class="wp wp-k"></i><p class="sh-word ransom in" id="sh-word"></p></div>
+  <canvas class="fx" id="fx" aria-hidden="true"></canvas>
+  <div class="cursor" id="cursor" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M4 2 4 33 12 25 18 38 25 35 19 23 30 23z"/></svg></div>
+  <div class="progress" aria-hidden="true"><i></i></div>
+  <div class="slam" id="slam" aria-hidden="true"><span></span></div>
 
-  <header class="nav">
-    <a class="logo" href="#home">PORTFOLIO</a>
-    <nav>
-      <a href="#about">About</a>
-      <a href="#portfolio">Portfolio</a>
-      <a href="#contact">Contact</a>
+  <!-- NAV -->
+  <header class="nav" id="nav">
+    <a class="logo" href="#home" data-go="home" aria-label="Back to main menu"><b>Back</b></a>
+    <nav aria-label="Main">
+      <a href="#about" data-go="about"><span>About</span></a>
+      <a href="#portfolio" data-go="portfolio"><span>Portfolio</span></a>
+      <a href="#contact" data-go="contact"><span>Contact</span></a>
     </nav>
+    <button class="sfx-btn" id="sfx-btn" type="button" aria-pressed="true" aria-label="Toggle sound effects" title="Sound effects">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><path class="w" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/><path class="x" d="m16 9 6 6M22 9l-6 6"/></svg>
+    </button>
   </header>
 
   <main>
+    <!-- HERO -->
     <section class="hero" id="home">
-
-      <div class="hero-left">
-        <p class="hi">Hi, I'm</p>
-        <h1 class="name"><span>Jati</span><span>Wisnu</span></h1>
-        <p class="role">Game Developer</p>
+      <div class="hero-bg" aria-hidden="true">
+        <div class="hb-white"></div>
+        <div class="hb-red"><i class="halftone"></i></div>
+        <div class="hb-stars"></div>
       </div>
 
-      <!-- Efek cairan: kursor/jari di atas foto membuka gambar kedua (lihat bagian "HERO: efek cairan" di script.js).
-           Mau pakai fotomu sendiri? Taruh PNG transparan di assets/portrait-2.png (ukuran sama dengan portrait.png). -->
-      <div class="portrait-stage">
-        <div class="portrait-wrap" id="portrait-wrap">
-          <img class="portrait" fetchpriority="high" decoding="async" src="assets/portrait.png" alt="Jati Wisnu" onerror="this.style.display='none'">
-          <canvas class="portrait-fx" id="portrait-fx" aria-hidden="true"></canvas>
+      <div class="hero-left">
+        <p class="hi" data-pop>Hi, I'm</p>
+        <h1 class="name" aria-label="Jati Wisnu">
+          <span class="ransom line" data-ransom="JATI" aria-hidden="true"></span>
+          <span class="ransom line" data-ransom="WISNU" aria-hidden="true"></span>
+        </h1>
+        <p class="role" data-pop><span>Game Developer</span></p>
+        <div class="bio" data-pop>
+          <p>It started with loving to play games, and now I'm actually more interested in making them myself. As a Computer Science student, I'm learning and experimenting a lot in game development.</p>
         </div>
-        <!-- Chip melayang di sekitar foto. Mau ganti tulisannya? Edit teks di dalam <b> dan <small>. Mau hapus satu? Hapus satu baris <span class="float-chip ..."> -->
-        <span class="float-chip fc-1"><i class="fc-ico"><img src="assets/tech/unity.png" alt="" onerror="this.remove()"></i><span><b>Unity Engine</b><small>Main Game Engine</small></span></span>
-        <span class="float-chip fc-2"><i class="fc-ico"><img src="assets/logos/untan.png" alt="" onerror="this.remove()"></i><span><b>Computer Science</b><small>Universitas Tanjungpura</small></span></span>
-        <span class="float-chip fc-3"><i class="fc-ico fc-game"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h4M8 10v4M15 13h.01M18 11h.01"/><rect x="2" y="6" width="20" height="12" rx="6"/></svg></i><span><b>1 game made</b><small>and counting</small></span></span>
+      </div>
+
+      <div class="portrait-stage">
+        <button class="portrait" id="portrait" type="button" aria-label="Photo of Jati Wisnu. Click for a surprise.">
+          <img class="p-color" src="assets/portrait-p5.png" alt="Jati Wisnu" fetchpriority="high" decoding="async">
+          <img class="p-bw" src="assets/portrait-p5-bw.png" alt="" aria-hidden="true" decoding="async">
+        </button>
+        <span class="chip c1"><i><img src="assets/tech/unity.png" alt=""></i><span><b>Unity Engine</b><small>Main game engine</small></span></span>
+        <span class="chip c2"><i><img src="assets/logos/untan.png" alt=""></i><span><b>Computer Science</b><small>Universitas Tanjungpura</small></span></span>
+        <span class="chip c3"><i class="star"><svg viewBox="0 0 100 100"><path d="M50 4l13 30 33 3-25 22 8 32-29-17-29 17 8-32-25-22 33-3z"/></svg></i><span><b><em data-count="3">3</em> games</b><small>and counting</small></span></span>
       </div>
 
       <div class="hero-right">
-        <p>It started with loving to play games, and now I'm actually more interested in making them myself. As an Computer Science student, I'm learning and experimenting a lot in game development.</p>
-        <ul class="social-icons">
+        <ul class="p5menu" id="p5menu" role="menu" aria-label="Sections">
+          <li role="none" style="--i:0"><a role="menuitem" href="#about" data-go="about" data-sub="Who is Jati?" data-n="01"><span class="mi-label">About</span></a></li>
+          <li role="none" style="--i:1"><a role="menuitem" href="#portfolio" data-go="portfolio" data-tab="projects" data-sub="Games, web and posters" data-n="02"><span class="mi-label">Projects</span></a></li>
+          <li role="none" style="--i:2"><a role="menuitem" href="#portfolio" data-go="portfolio" data-tab="certificates" data-sub="Contests and events" data-n="03"><span class="mi-label">Certificates</span></a></li>
+          <li role="none" style="--i:3"><a role="menuitem" href="#portfolio" data-go="portfolio" data-tab="stack" data-sub="Tools I use" data-n="04"><span class="mi-label">Tech Stack</span></a></li>
+          <li role="none" style="--i:4"><a role="menuitem" href="#contact" data-go="contact" data-sub="Say hello" data-n="05"><span class="mi-label">Contact</span></a></li>
+        </ul>
+        <div class="cmd" aria-hidden="true"><span class="cmd-n" id="cmd-n">01</span><span class="cmd-t">Command</span><span class="cmd-sub" id="cmd-sub">Who is Jati?</span></div>
+        <ul class="social" aria-label="Social links">
           <li><a href="https://github.com/jaticoder" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><img src="assets/icons/github.png" alt="GitHub"></a></li>
           <li><a href="https://www.instagram.com/jatiwisnuu?xtok=cjZzdmtuZ3VtNGtm" target="_blank" rel="noopener" aria-label="Instagram" title="Instagram"><img src="assets/icons/instagram.png" alt="Instagram"></a></li>
           <li><a href="https://discord.com/users/1157973995778474084" target="_blank" rel="noopener" aria-label="Discord" title="Discord"><img src="assets/icons/discord.png" alt="Discord"></a></li>
           <li><a href="https://steamcommunity.com/id/advegation" target="_blank" rel="noopener" aria-label="Steam" title="Steam"><img src="assets/icons/steam.png" alt="Steam"></a></li>
           <li><a href="https://jatiw-studio.itch.io/" target="_blank" rel="noopener" aria-label="itch.io" title="itch.io"><img src="assets/icons/itchio.png" alt="itch.io"></a></li>
         </ul>
-        <a class="btn btn-solid" href="#portfolio" data-open-tab="projects">View projects</a>
       </div>
+
+    <div class="ticker" aria-hidden="true">
+      <div class="tk-track">
+        <span>Game Developer</span><i>★</i><span>Unity</span><i>★</i><span>C#</span><i>★</i><span>Pixel Art</span><i>★</i><span>Web</span><i>★</i><span>Graphic Design</span><i>★</i>
+        <span>Game Developer</span><i>★</i><span>Unity</span><i>★</i><span>C#</span><i>★</i><span>Pixel Art</span><i>★</i><span>Web</span><i>★</i><span>Graphic Design</span><i>★</i>
+      </div>
+    </div>
     </section>
 
     <!-- ABOUT -->
     <section class="section about" id="about">
-      <div class="about-card glass reveal">
-        <div class="about-left">
-          <p class="eyebrow">About Me</p>
-          <!-- Mau tambah foto? Salin satu baris <figure ...> di dalam tumpukan, ganti nama filenya. -->
-          <div class="stack-group">
-            <div class="photo-stack" tabindex="0" aria-label="Photos of Jati Wisnu, top stack. Changes automatically. Click, swipe, or use the arrow keys to switch.">
-              <figure class="pcard" data-file="assets/about.jpg"><img loading="lazy" decoding="async" src="assets/about.jpg" alt="Photo of Jati Wisnu, top stack" onerror="this.parentNode.classList.add('empty')"></figure>
-              <figure class="pcard" data-file="assets/about-2.jpg"><img loading="lazy" decoding="async" src="assets/about-2.jpg" alt="Photo of Jati Wisnu, top stack" onerror="this.parentNode.classList.add('empty')"></figure>
-              <figure class="pcard" data-file="assets/about-3.jpg"><img loading="lazy" decoding="async" src="assets/about-3.jpg" alt="Photo of Jati Wisnu, top stack" onerror="this.parentNode.classList.add('empty')"></figure>
-              <figure class="pcard" data-file="assets/about-4.jpg"><img loading="lazy" decoding="async" src="assets/about-4.jpg" alt="Photo of Jati Wisnu, top stack" onerror="this.parentNode.classList.add('empty')"></figure>
-            </div>
-            <div class="stack-nav">
-              <span class="stack-dots" aria-hidden="true"></span>
-            </div>
+      <i class="tear" aria-hidden="true"></i>
+      <header class="sec-head reveal">
+        <h2 class="ransom" data-ransom="ABOUT"></h2>
+        <p class="jp">Profile</p>
+      </header>
+
+      <div class="about-grid">
+        <div class="stack-wrap reveal">
+          <div class="photo-stack" id="photo-stack" tabindex="0" aria-label="Photos of Jati Wisnu. Click, swipe or use the arrow keys to switch.">
+            <figure class="pcard"><img loading="lazy" decoding="async" src="assets/about.jpg" alt="Photo of Jati Wisnu"></figure>
+            <figure class="pcard"><img loading="lazy" decoding="async" src="assets/about-2.jpg" alt="Photo of Jati Wisnu"></figure>
+            <figure class="pcard"><img loading="lazy" decoding="async" src="assets/about-3.jpg" alt="Photo of Jati Wisnu"></figure>
+            <figure class="pcard"><img loading="lazy" decoding="async" src="assets/about-4.jpg" alt="Photo of Jati Wisnu"></figure>
           </div>
+          <p class="stack-hint">Tap the photos ▸</p>
         </div>
-        <div class="about-text">
-          <h2>So, <span class="grad">who am I?</span></h2>
-          <p class="lead">Hi, I'm Wisnu, an Computer Science student at the Faculty of Engineering, Universitas Tanjungpura, with a big interest in game development. I've been drawn to the world of technology since I was a kid, and my curiosity was never just about how to use things, but about how they actually work.</p>
-          <p class="lead">Besides games, I'm also interested in software engineering, and I've just started learning web development. For my game projects, I use the Unity game engine, with C# as my main programming language.</p>
-          <p class="lead">My goal is to become a successful game developer and make both of my parents proud.</p>
+
+        <div class="about-text box reveal">
+          <h3>So, <span class="hl">who am I?</span></h3>
+          <p>Hi, I'm Wisnu, a Computer Science student at the Faculty of Engineering, Universitas Tanjungpura, with a big interest in game development. I've been drawn to the world of technology since I was a kid, and my curiosity was never just about how to use things, but about how they actually work.</p>
+          <p>Besides games, I'm also interested in software engineering, and I've just started learning web development. For my game projects, I use the Unity game engine, with C# as my main programming language.</p>
+          <p>My goal is to become a successful game developer and make both of my parents proud.</p>
           <ul class="stats">
-            <li class="stat-num"><b>1</b><span>Game made</span></li>
-            <li class="has-logo" title="Unity"><span class="logo-box"><img src="assets/tech/unity.png" alt="Unity"></span><div class="stat-text"><span>Main engine</span><b>Unity Engine</b></div></li>
-            <li class="has-logo" title="C#"><span class="logo-box"><img src="assets/tech/csharp.png" alt="C#"></span><div class="stat-text"><span>Main language</span><b>C#</b></div></li>
+            <li><b><em data-count="3">3</em></b><span>Games in the works</span></li>
+            <li><i><img src="assets/tech/unity.png" alt=""></i><div><span>Main engine</span><b>Unity</b></div></li>
+            <li><i><img src="assets/tech/csharp.png" alt=""></i><div><span>Main language</span><b>C#</b></div></li>
           </ul>
         </div>
       </div>
 
-      <div class="path reveal">
-        <h3>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/></svg>
-          Education
-        </h3>
-        <div class="path-scroll">
-        <ol>
-          <li class="has-logo">
-            <span class="org-logo"><img src="assets/logos/untan.png" alt="" loading="lazy" decoding="async" onerror="this.remove()"></span>
-            <div class="row"><b>Universitas Tanjungpura</b><time>2026 - Present</time></div>
-            <p class="sub">Computer Science, Semester 1</p>
-          </li>
-          <li class="has-logo">
-            <span class="org-logo"><img src="assets/logos/sman3-sanggau.png" alt="" loading="lazy" decoding="async" onerror="this.remove()"></span>
-            <div class="row"><b>SMAN 3 Sanggau</b><time>2021 - 2024</time></div>
-            <p class="sub">Social Sciences (IPS)</p>
-          </li>
-        </ol>
+      <div class="logs">
+        <div class="log reveal">
+          <h3 class="log-title"><span>Education</span></h3>
+          <ol>
+            <li>
+              <span class="lg"><img src="assets/logos/untan.png" alt="" loading="lazy"></span>
+              <div><div class="row"><b>Universitas Tanjungpura</b><time>2026 - Present</time></div><p>Computer Science, Semester 1</p></div>
+            </li>
+            <li>
+              <span class="lg"><img src="assets/logos/sman3-sanggau.png" alt="" loading="lazy"></span>
+              <div><div class="row"><b>SMAN 3 Sanggau</b><time>2021 - 2024</time></div><p>Social Sciences (IPS)</p></div>
+            </li>
+          </ol>
         </div>
-      </div>
 
-      <div class="path reveal">
-        <h3>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/></svg>
-          Experience
-        </h3>
-        <div class="path-scroll">
-        <ol>
-          <li class="has-logo">
-            <span class="org-logo"><img src="assets/logos/jatiw-studio.png" alt="" loading="lazy" decoding="async" onerror="this.remove()"></span>
-            <div class="row"><b>Solo Game Developer</b><time>2026 - Present</time></div>
-            <p class="sub">Developing games with a focus on gameplay, mechanics, and creative design.</p>
-            <p class="tags"><span>Game Development</span><span>Unity</span><span>C#</span></p>
-          </li>
-          <li class="has-logo">
-            <span class="org-logo"><img src="assets/logos/sushi-bento.png" alt="" loading="lazy" decoding="async" onerror="this.remove()"></span>
-            <div class="row"><b>Kitchen Staff</b><time>Oct 2025 - Feb 2026</time></div>
-            <p class="sub">Sushi Bento</p>
-            <p class="tags"><span>Japanese Restaurant</span></p>
-          </li>
-          <li class="has-logo">
-            <span class="org-logo bleed"><img src="assets/logos/mie-rantau.png" alt="" loading="lazy" decoding="async" onerror="this.remove()"></span>
-            <div class="row"><b>Head of Logistics</b><time>Jun - Sep 2024</time></div>
-            <p class="sub">Mie Rantau</p>
-            <p class="tags"><span>Noodle Restaurant</span></p>
-          </li>
-          <li class="has-logo">
-            <span class="org-logo bleed"><img src="assets/logos/mie-rantau.png" alt="" loading="lazy" decoding="async" onerror="this.remove()"></span>
-            <div class="row"><b>Kitchen and Cashier Staff</b><time>Apr - May 2024</time></div>
-            <p class="sub">Mie Rantau</p>
-            <p class="tags"><span>Noodle Restaurant</span></p>
-          </li>
-          <li class="has-logo">
-            <span class="org-logo"><img src="assets/logos/sman3-sanggau.png" alt="" loading="lazy" decoding="async" onerror="this.remove()"></span>
-            <div class="row"><b>Head of the Arts Appreciation and Creation Division</b><time>Oct 2022 - Oct 2023</time></div>
-            <p class="sub">OSIS SMAN 3 Sanggau</p>
-            <p class="tags"><span>Division Leader</span><span>School Organization</span></p>
-          </li>
-          <li class="has-logo">
-            <span class="org-logo"><img src="assets/logos/sman3-sanggau.png" alt="" loading="lazy" decoding="async" onerror="this.remove()"></span>
-            <div class="row"><b>Member of the Arts Appreciation and Creation Division</b><time>Oct 2021 - Oct 2022</time></div>
-            <p class="sub">OSIS SMAN 3 Sanggau</p>
-            <p class="tags"><span>Member of Division</span><span>School Organization</span></p>
-          </li>
-        </ol>
+        <div class="log reveal">
+          <h3 class="log-title"><span>Experience</span></h3>
+          <ol id="exp-list">
+            <li>
+              <span class="lg"><img src="assets/logos/jatiw-studio.png" alt="" loading="lazy"></span>
+              <div><div class="row"><b>Solo Game Developer</b><time>2026 - Present</time></div><p>Developing games with a focus on gameplay, mechanics, and creative design.</p><p class="tags"><span>Game Development</span><span>Unity</span><span>C#</span></p></div>
+            </li>
+            <li>
+              <span class="lg"><img src="assets/logos/sushi-bento.png" alt="" loading="lazy"></span>
+              <div><div class="row"><b>Kitchen Staff</b><time>Oct 2025 - Feb 2026</time></div><p>Sushi Bento</p><p class="tags"><span>Japanese Restaurant</span></p></div>
+            </li>
+            <li>
+              <span class="lg bleed"><img src="assets/logos/mie-rantau.png" alt="" loading="lazy"></span>
+              <div><div class="row"><b>Head of Logistics</b><time>Jun - Sep 2024</time></div><p>Mie Rantau</p><p class="tags"><span>Noodle Restaurant</span></p></div>
+            </li>
+            <li class="more">
+              <span class="lg bleed"><img src="assets/logos/mie-rantau.png" alt="" loading="lazy"></span>
+              <div><div class="row"><b>Kitchen and Cashier Staff</b><time>Apr - May 2024</time></div><p>Mie Rantau</p><p class="tags"><span>Noodle Restaurant</span></p></div>
+            </li>
+            <li class="more">
+              <span class="lg"><img src="assets/logos/sman3-sanggau.png" alt="" loading="lazy"></span>
+              <div><div class="row"><b>Head of the Arts Appreciation and Creation Division</b><time>Oct 2022 - Oct 2023</time></div><p>OSIS SMAN 3 Sanggau</p><p class="tags"><span>Division Leader</span><span>School Organization</span></p></div>
+            </li>
+            <li class="more">
+              <span class="lg"><img src="assets/logos/sman3-sanggau.png" alt="" loading="lazy"></span>
+              <div><div class="row"><b>Member of the Arts Appreciation and Creation Division</b><time>Oct 2021 - Oct 2022</time></div><p>OSIS SMAN 3 Sanggau</p><p class="tags"><span>Member of Division</span><span>School Organization</span></p></div>
+            </li>
+          </ol>
+          <button class="btn more-btn" id="exp-toggle" type="button" aria-expanded="false"><span>Show more</span></button>
         </div>
       </div>
     </section>
 
-    <!-- PORTFOLIO SHOWCASE: tiga pill. Isi Projects dan Certificates dibuat otomatis oleh script.js (daftarnya ada di bagian atas script.js dan di bagian PRESTASI) -->
+    <!-- PORTFOLIO -->
     <section class="section showcase" id="portfolio">
-      <h2>Portfolio Showcase</h2>
-      <p class="lead">Explore my projects, certificates, and the tools I work with.</p>
+      <i class="tear" aria-hidden="true"></i>
+      <header class="sec-head reveal">
+        <h2 class="ransom" data-ransom="PORTFOLIO"></h2>
+        <p class="jp">Projects, certificates and tools</p>
+      </header>
 
-      <div class="tabs" id="tabs" role="tablist" aria-label="Portfolio sections">
-        <span class="tab-glider" aria-hidden="true"></span>
-        <button class="tab on" type="button" role="tab" id="tab-projects" aria-controls="panel-projects" aria-selected="true">Projects</button>
-        <button class="tab" type="button" role="tab" id="tab-certificates" aria-controls="panel-certificates" aria-selected="false" tabindex="-1">Certificates</button>
-        <button class="tab" type="button" role="tab" id="tab-stack" aria-controls="panel-stack" aria-selected="false" tabindex="-1">Tech Stack</button>
+      <div class="tabs reveal" id="tabs" role="tablist" aria-label="Portfolio sections">
+        <button class="tab on" type="button" role="tab" id="tab-projects" data-tab="projects" aria-controls="panel-projects" aria-selected="true"><span>Projects</span></button>
+        <button class="tab" type="button" role="tab" id="tab-certificates" data-tab="certificates" aria-controls="panel-certificates" aria-selected="false" tabindex="-1"><span>Certificates</span></button>
+        <button class="tab" type="button" role="tab" id="tab-stack" data-tab="stack" aria-controls="panel-stack" aria-selected="false" tabindex="-1"><span>Tech Stack</span></button>
       </div>
 
-      <div class="tab-panels" id="tab-panels">
-        <!-- Projects: folder ala Windows Explorer -->
-        <div class="tab-panel on" id="panel-projects" role="tabpanel" aria-labelledby="tab-projects">
-          <p class="panel-hint">Click a folder to open it.</p>
-          <div class="folders" id="folder-row"></div>
-        </div>
-
-        <!-- Certificates -->
-        <div class="tab-panel" id="panel-certificates" role="tabpanel" aria-labelledby="tab-certificates">
-          <p class="panel-hint">Competitions and events I've taken part in. Swipe or use the arrows to browse, and click the center card to see the certificate.</p>
-          <div class="cert-carousel">
-            <div class="cert-stage" id="achievement-grid" role="group" aria-roledescription="carousel" aria-label="Certificates"></div>
-            <div class="cc-controls">
-              <button class="cc-nav prev" id="cert-prev" type="button" aria-label="Previous certificate"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-              <div class="cc-dots" id="cert-dots"></div>
-              <button class="cc-nav next" id="cert-next" type="button" aria-label="Next certificate"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Tech Stack: mau tambah? Salin satu baris <li>, ganti nama dan logonya -->
-        <div class="tab-panel" id="panel-stack" role="tabpanel" aria-labelledby="tab-stack">
-          <div class="tech-wrap">
-            <div class="tech-block">
-            <p class="stack-title">Programming languages</p>            <ul class="tech-grid">              <li><span class="logo-box"><img src="assets/tech/csharp.png" alt=""></span><b>C#</b><small>Main language</small></li>              <li><span class="logo-box"><img src="assets/tech/cpp.png" alt=""></span><b>C++</b></li>              <li><span class="logo-box"><img src="assets/tech/kotlin.png" alt=""></span><b>Kotlin</b></li>              <li><span class="logo-box"><img src="assets/tech/python.png" alt=""></span><b>Python</b></li>              <li><span class="logo-box"><img src="assets/tech/javascript.png" alt=""></span><b>JavaScript</b></li>            </ul>            </div>
-            <div class="tech-block">
-            <p class="stack-title">Game engine and runtime</p>            <ul class="tech-grid">              <li><span class="logo-box"><img src="assets/tech/unity.png" alt=""></span><b>Unity</b><small>Main engine</small></li>              <li><span class="logo-box"><img src="assets/tech/nodejs.png" alt=""></span><b>Node.js</b></li>            </ul>            </div>
-            <div class="tech-block">
-            <p class="stack-title">Web technologies</p>            <ul class="tech-grid">              <li><span class="logo-box" data-fallback="HT" style="--c:#e44d26"><img src="assets/tech/html.png" alt="" onerror="this.remove()"></span><b>HTML</b><small>Structure</small></li>              <li><span class="logo-box" data-fallback="CS" style="--c:#2965f1"><img src="assets/tech/css.png" alt="" onerror="this.remove()"></span><b>CSS</b><small>Styling</small></li>              <li><span class="logo-box" data-fallback="GS" style="--c:#4285f4"><img src="assets/tech/appsscript.png" alt="" onerror="this.remove()"></span><b>Apps Script</b><small>by Google</small></li>            </ul>            </div>
-            <div class="tech-block">
-            <p class="stack-title">Code editors and IDEs</p>            <ul class="tech-grid">              <li><span class="logo-box"><img src="assets/tech/androidstudio.png" alt=""></span><b>Android Studio</b></li>              <li><span class="logo-box" data-fallback="VS" style="--c:#0a7acc"><img src="assets/tools/vscode.png" alt="" onerror="this.remove()"></span><b>VS Code</b></li>              <li><span class="logo-box" data-fallback="AG" style="--c:#3b82f6"><img src="assets/tools/antigravity.png" alt="" onerror="this.remove()"></span><b>Antigravity</b></li>            </ul>            </div>
-            <div class="tech-block">
-            <p class="stack-title">Design and pixel art</p>            <ul class="tech-grid">              <li><span class="logo-box" data-fallback="Ca" style="--c:#00a3ad"><img src="assets/tools/canva.png" alt="" onerror="this.remove()"></span><b>Canva</b></li>              <li><span class="logo-box" data-fallback="Pa" style="--c:#b3139b"><img src="assets/tools/picsart.png" alt="" onerror="this.remove()"></span><b>Picsart</b></li>              <li><span class="logo-box" data-fallback="PL" style="--c:#e8590c"><img src="assets/tools/pixellab.png" alt="" onerror="this.remove()"></span><b>PixelLab</b></li>            </ul>            </div>
-            <div class="tech-block">
-            <p class="stack-title">Video editing</p>            <ul class="tech-grid">              <li><span class="logo-box" data-fallback="AM" style="--c:#0a84c6"><img src="assets/tools/alightmotion.png" alt="" onerror="this.remove()"></span><b>Alight Motion</b></li>              <li><span class="logo-box" data-fallback="CC" style="--c:#222222"><img src="assets/tools/capcut.png" alt="" onerror="this.remove()"></span><b>CapCut</b></li>            </ul>            </div>
-          </div>
-        </div>
+      <div class="panel on" id="panel-projects" role="tabpanel" aria-labelledby="tab-projects">
+        <div class="filters" id="filters" role="group" aria-label="Filter projects"></div>
+        <div class="cards" id="cards"></div>
+      </div>
+      <div class="panel" id="panel-certificates" role="tabpanel" aria-labelledby="tab-certificates" hidden>
+        <p class="panel-hint">Competitions and events I've taken part in. Click a card to see the certificate.</p>
+        <div class="certs" id="certs"></div>
+      </div>
+      <div class="panel" id="panel-stack" role="tabpanel" aria-labelledby="tab-stack" hidden>
+        <div class="stack" id="stack"></div>
       </div>
     </section>
 
     <!-- CONTACT -->
-    <section class="section" id="contact">
-      <div class="contact-card glass reveal">
-        <p class="eyebrow">Contact</p>
-        <h2>Let's build something <span class="grad">together.</span></h2>
-        <p class="lead">Got a game idea, want to collaborate, or just want to chat about game dev? Write your message below and it goes straight to my inbox.</p>
-        <p class="status-badge"><i></i> Open to collaboration</p>
+    <section class="section contact" id="contact">
+      <i class="tear" aria-hidden="true"></i>
+      <header class="sec-head reveal">
+        <h2 class="ransom" data-ransom="CONTACT"></h2>
+        <p class="jp">Let's talk</p>
+      </header>
 
-        <div class="chat">
-          <div class="chat-head">
-            <span class="chat-avatar"><img loading="lazy" decoding="async" src="assets/about.jpg" alt="" onerror="this.style.display='none'"></span>
-            <div><b>Jati Wisnu</b><small>Game Developer</small></div>
-          </div>
-          <div class="chat-body" id="chat-body" aria-live="polite">
-            <div class="bubble them">Hi! Got an idea, a question, or a collaboration offer? Write your message here and I'll reply by email.</div>
-          </div>
-          <!-- Pesan dikirim lewat FormSubmit ke emailmu (lihat petunjuk aktivasi dari Claude) -->
-          <form class="chat-form" id="contact-form" action="https://formsubmit.co/ajax/hello.jatiwisnu@gmail.com" method="POST">
-            <div class="chat-fields">
-              <input type="text" name="name" placeholder="Your name" required maxlength="60" autocomplete="name">
-              <input type="email" name="email" placeholder="Your email (for my reply)" required maxlength="100" autocomplete="email">
-            </div>
-            <div class="chat-compose">
-              <textarea name="message" rows="3" placeholder="Write your message..." required maxlength="1500"></textarea>
-              <button class="btn btn-solid" type="submit">Send</button>
-            </div>
-            <input type="hidden" name="_subject" value="New message from portfolio">
-            <input type="hidden" name="_template" value="table">
-          </form>
+      <div class="card-letter reveal">
+        <div class="cl-head">
+          <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 4l13 30 33 3-25 22 8 32-29-17-29 17 8-32-25-22 33-3z"/></svg>
+          <h3>Let's build something <span class="hl">together.</span></h3>
         </div>
+        <p class="lead">Got a game idea, want to collaborate, or just want to chat about game dev? Write your message below and it goes straight to my inbox.</p>
+        <p class="status"><i></i> Open to collaboration</p>
 
-        <div class="contact-alt">
+        <form class="chat-form" id="contact-form" action="https://formsubmit.co/ajax/hello.jatiwisnu@gmail.com" method="POST">
+          <div class="fields">
+            <label><span>Name</span><input type="text" name="name" placeholder="Your name" required maxlength="60" autocomplete="name"></label>
+            <label><span>Email</span><input type="email" name="email" placeholder="Your email (for my reply)" required maxlength="100" autocomplete="email"></label>
+          </div>
+          <label><span>Message</span><textarea name="message" rows="4" placeholder="Write your message..." required maxlength="1500"></textarea></label>
+          <input type="hidden" name="_subject" value="New message from portfolio">
+          <input type="hidden" name="_template" value="table">
+          <div class="form-foot">
+            <button class="btn solid" type="submit" id="send-btn"><span>Send message</span></button>
+            <p class="form-msg" id="form-msg" role="status" aria-live="polite"></p>
+          </div>
+        </form>
+
+        <div class="mail-alt">
           <span>Or email me directly at</span>
-          <a class="mail-text" id="mail-link" href="mailto:hello.jatiwisnu@gmail.com"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>hello.jatiwisnu@gmail.com</a>
-          <button class="btn btn-ghost" id="copy-mail" type="button">Copy email</button>
+          <a class="mail" id="mail-link" href="mailto:hello.jatiwisnu@gmail.com">hello.jatiwisnu@gmail.com</a>
+          <button class="btn ghost" id="copy-mail" type="button"><span>Copy email</span></button>
         </div>
       </div>
     </section>
   </main>
 
+  <!-- LIGHTBOX sertifikat -->
   <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Certificate" hidden>
     <button class="lb-close" type="button" aria-label="Close">&times;</button>
     <img id="lb-img" alt="">
   </div>
 
-  <!-- JENDELA FOLDER (ala Windows Explorer), isinya diatur script.js -->
-  <div class="explorer" id="explorer" role="dialog" aria-modal="true" aria-labelledby="ex-title" hidden>
-    <div class="win">
-      <div class="win-bar">
-        <div class="win-tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg><span id="ex-title">Folder</span></div>
-        <button class="win-close" id="ex-close" type="button" aria-label="Close window"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+  <!-- MODAL detail project -->
+  <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="m-title" hidden>
+    <div class="m-panel">
+      <button class="m-close" id="m-close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      <div class="m-left">
+        <span class="badge" id="m-badge"></span>
+        <h3 id="m-title"></h3>
+        <p id="m-desc"></p>
+        <div class="m-links" id="m-links"></div>
+        <div id="m-tools-wrap"><p class="m-label">Tools used</p><div class="pills" id="m-tools"></div></div>
+        <div id="m-feat-wrap"><p class="m-label">Key features</p><ul id="m-feat"></ul></div>
       </div>
-      <div class="win-addr"><div class="addr-box"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg><span>Project</span><i>&rsaquo;</i><b id="ex-path"></b></div></div>
-      <nav class="win-side" id="ex-side" aria-label="Folder list"></nav>
-      <div class="win-body" id="ex-body"></div>
-      <section class="win-detail" id="viewer" aria-labelledby="vw-title" hidden>
-        <div class="dt-wrap">
-          <div class="dt-left">
-            <button class="dt-back" id="vw-back" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>Back</button>
-            <span class="award-badge" id="vw-badge"></span>
-            <h3 id="vw-title"></h3>
-            <p id="vw-desc"></p>
-            <div class="dt-stats" id="vw-stats"></div>
-            <div class="vw-links" id="vw-links"></div>
-            <div id="vw-tools-wrap"><p class="vw-label">Tools Used</p><div class="vw-pills" id="vw-tools"></div></div>
-          </div>
-          <div class="dt-right">
-            <div class="vw-img">
-              <button class="vw-nav vw-prev" id="vw-prev" type="button" aria-label="Previous">&lsaquo;</button>
-              <img id="vw-img" alt="" draggable="false">
-              <button class="vw-nav vw-next" id="vw-next" type="button" aria-label="Next">&rsaquo;</button>
-              <div class="vw-meta"><span id="vw-cap"></span><span id="vw-count"></span></div>
-            </div>
-            <div id="vw-gal-wrap" hidden>
-              <p class="vw-label">Gallery</p>
-              <div class="vw-strip" id="vw-strip"></div>
-              <p class="vw-shotdesc" id="vw-shotdesc"></p>
-            </div>
-            <div class="dt-card" id="vw-feat-wrap" hidden><p class="vw-label" id="vw-feat-title">Key Features</p><ul id="vw-feat"></ul></div>
-          </div>
+      <div class="m-right">
+        <div class="m-view">
+          <button class="m-nav prev" id="m-prev" type="button" aria-label="Previous">&lsaquo;</button>
+          <img id="m-img" alt="" draggable="false">
+          <div class="m-soon" id="m-soon" hidden><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 4l13 30 33 3-25 22 8 32-29-17-29 17 8-32-25-22 33-3z"/></svg><b>Screenshots coming soon</b></div>
+          <button class="m-nav next" id="m-next" type="button" aria-label="Next">&rsaquo;</button>
         </div>
-      </section>
-      <div class="win-status" id="ex-status"></div>
+        <div class="m-meta"><span id="m-cap"></span><span id="m-count"></span></div>
+        <p class="m-shot" id="m-shot"></p>
+        <div class="m-strip" id="m-strip"></div>
+      </div>
     </div>
   </div>
 
-  <footer class="footer">© 2026 Jati Wisnu</footer>
   <script src="script.js"></script>
 </body>
 </html>

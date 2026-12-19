@@ -1,1291 +1,753 @@
-// ===== PROJECT: folder ala Windows Explorer =====
-// Tiap folder punya daftar isi ("items"). Mau tambah karya? Salin satu blok { ... } di dalam items, jangan lupa koma.
-// Satu karya bisa punya banyak gambar: isi "gallery" (lihat contoh Ojol Rush), maka popup-nya jadi galeri yang bisa digeser.
-// Mau tambah folder baru? Salin satu blok folder, tempel di bawahnya. Kalau foldernya lebih dari 3, barisnya otomatis bisa digeser ke kanan.
-// Semua judul dan deskripsi di bawah ini draf dariku, silakan ganti dengan tulisanmu sendiri.
+/* =========================================================
+   JATI WISNU PORTFOLIO, script
+   Bagian yang sering diedit ada di paling atas: DATA PROJECT, SERTIFIKAT, TECH STACK.
+   ========================================================= */
+
+/* ===================== DATA ===================== */
 const designTools = ["Picsart", "Canva", "Ibis Paint X"];
 
-// Logo untuk pill "Tools Used" di halaman detail. Kunci = nama persis seperti di field "tools" tiap karya.
-// src = file logo, fb = huruf cadangan kalau file-nya belum ada, c = warna huruf cadangan.
+// Logo untuk pill "Tools used". Kunci = nama persis seperti di field "tools".
+// src = file logo, fb = huruf cadangan kalau file belum ada, c = warna huruf cadangan.
 const toolLogos = {
-  "Unity":        { src: "assets/tech/unity.png",         fb: "U",  c: "#222" },
-  "C#":           { src: "assets/tech/csharp.png",        fb: "C#", c: "#5b46e0" },
-  "C++":          { src: "assets/tech/cpp.png",           fb: "C+", c: "#00599c" },
-  "Kotlin":       { src: "assets/tech/kotlin.png",        fb: "Kt", c: "#7f52ff" },
-  "JavaScript":   { src: "assets/tech/javascript.png",    fb: "JS", c: "#b59800" },
-  "Node.js":      { src: "assets/tech/nodejs.png",        fb: "No", c: "#3c873a" },
-  "HTML":         { src: "assets/tech/html.png",          fb: "HT", c: "#e44d26" },
-  "CSS":          { src: "assets/tech/css.png",           fb: "CS", c: "#2965f1" },
+  "Unity": { src: "assets/tech/unity.png", fb: "U", c: "#222" },
+  "C#": { src: "assets/tech/csharp.png", fb: "C#", c: "#5b46e0" },
+  "C++": { src: "assets/tech/cpp.png", fb: "C+", c: "#00599c" },
+  "Kotlin": { src: "assets/tech/kotlin.png", fb: "Kt", c: "#7f52ff" },
+  "JavaScript": { src: "assets/tech/javascript.png", fb: "JS", c: "#b59800" },
+  "Node.js": { src: "assets/tech/nodejs.png", fb: "No", c: "#3c873a" },
+  "HTML": { src: "assets/tech/html.png", fb: "HT", c: "#e44d26" },
+  "CSS": { src: "assets/tech/css.png", fb: "CS", c: "#2965f1" },
   "Google Apps Script": { src: "assets/tech/appsscript.png", fb: "GS", c: "#4285f4" },
   "Android Studio": { src: "assets/tech/androidstudio.png", fb: "AS", c: "#3ddc84" },
-  "VS Code":      { src: "assets/tools/vscode.png",       fb: "VS", c: "#0a7acc" },
-  "Antigravity":  { src: "assets/tools/antigravity.png",  fb: "AG", c: "#3b82f6" },
-  "Canva":        { src: "assets/tools/canva.png",        fb: "Ca", c: "#00a3ad" },
-  "Picsart":      { src: "assets/tools/picsart.png",      fb: "Pa", c: "#b3139b" },
-  "PixelLab":     { src: "assets/tools/pixellab.png",     fb: "PL", c: "#e8590c" },
+  "VS Code": { src: "assets/tools/vscode.png", fb: "VS", c: "#0a7acc" },
+  "Antigravity": { src: "assets/tools/antigravity.png", fb: "AG", c: "#3b82f6" },
+  "Canva": { src: "assets/tools/canva.png", fb: "Ca", c: "#00a3ad" },
+  "Picsart": { src: "assets/tools/picsart.png", fb: "Pa", c: "#b3139b" },
+  "PixelLab": { src: "assets/tools/pixellab.png", fb: "PL", c: "#e8590c" },
+  "Pixelorama": { src: "", fb: "Px", c: "#e5001c" },
   "Alight Motion": { src: "assets/tools/alightmotion.png", fb: "AM", c: "#0a84c6" },
-  "CapCut":       { src: "assets/tools/capcut.png",       fb: "CC", c: "#222222" },
-  "Ibis Paint X": { src: "assets/tools/ibispaint.png",    fb: "iP", c: "#e5383b" }
+  "CapCut": { src: "assets/tools/capcut.png", fb: "CC", c: "#222222" },
+  "Ibis Paint X": { src: "assets/tools/ibispaint.png", fb: "iP", c: "#e5383b" }
 };
 
-const folders = [
-    {
-    name: "Game",
-    items: [
-      {
-        title: "Ojol Rush",
-        badge: "In development",
-        desc: "A 2D top-down endless dodger: avoid obstacles for as long as you can.",
-        tools: ["Unity", "C#"],
-        thumb: "assets/ojol-rush.png",   // gambar kartu di jendela folder
-        ratio: "4 / 5",                 // rasio gambar kartu (screenshot gamemu 9:16), supaya tidak terpotong
-        // Galeri di dalam popup: screenshot dan GIF yang bisa digeser. Mau tambah? Salin satu blok { ... }.
-        // thumb = gambar kecil di bawah popup, src = gambar besar (boleh .gif), desc boleh dikosongkan.
-        gallery: [
-          { caption: "Logo", thumb: "assets/ojol-rush.png", src: "assets/ojol-rush.png" },
-          {
-            caption: "Gameplay",
-            desc: "Weaving through highway traffic on a motorbike. Dodge the trucks, collect coins, and keep your score multiplier going.",
-            thumb: "assets/game/gameplay-thumb.jpg",
-            src: "assets/game/gameplay.gif"
-          },
-          {
-            caption: "Main Menu",
-            desc: "The main menu, with buttons for playing, the shop, credits, and exiting.",
-            thumb: "assets/game/mainmenu-thumb.jpg",
-            src: "assets/game/mainmenu.jpg"
-          },
-          {
-            caption: "Garage",
-            desc: "The garage, where you browse locked motorbikes and unlock new ones with the coins you've earned.",
-            thumb: "assets/game/shopmenu-thumb.jpg",
-            src: "assets/game/shopmenu.jpg"
-          }
-        ],
-        features: [
-          "Endless dodging down a multi-lane highway",
-          "Score multiplier that climbs the longer you survive",
-          "Collect Rp coins along the road",
-          "Three helmets as lives, with a local highscore",
-          "Garage shop to unlock new motorbikes and maps with your coins"
-        ],
-        itch: "",
-        github: ""
-      }
+// Semua karya dalam satu daftar. "cat" menentukan filter (Game, Web, Graphic Design).
+// Mau tambah karya? Salin satu blok { ... }, tempel di bawahnya, jangan lupa koma.
+// gallery = beberapa gambar (popup bisa digeser). image = satu gambar saja. Tanpa keduanya = "Screenshots coming soon".
+// thumb = gambar kartu (4:5), thumbSmall = gambar kecil di strip popup.
+const projects = [
+  {
+    cat: "Game", title: "Ojol Rush", badge: "In development",
+    desc: "A 2D top-down endless dodger: avoid obstacles for as long as you can.",
+    tools: ["Unity", "C#"],
+    thumb: "assets/ojol-rush.png",
+    gallery: [
+      { caption: "Logo", thumb: "assets/ojol-rush.png", src: "assets/ojol-rush.png" },
+      { caption: "Gameplay", desc: "Weaving through highway traffic on a motorbike. Dodge the trucks, collect coins, and keep your score multiplier going.", thumb: "assets/game/gameplay-thumb.jpg", src: "assets/game/gameplay.gif" },
+      { caption: "Main Menu", desc: "The main menu, with buttons for playing, the shop, credits, and exiting.", thumb: "assets/game/mainmenu-thumb.jpg", src: "assets/game/mainmenu.jpg" },
+      { caption: "Garage", desc: "The garage, where you browse locked motorbikes and unlock new ones with the coins you've earned.", thumb: "assets/game/shopmenu-thumb.jpg", src: "assets/game/shopmenu.jpg" }
+    ],
+    features: [
+      "Endless dodging down a multi-lane highway",
+      "Score multiplier that climbs the longer you survive",
+      "Collect Rp coins along the road",
+      "Three helmets as lives, with a local highscore",
+      "Garage shop to unlock new motorbikes and maps with your coins"
     ]
   },
   {
-    name: "Web",
-    items: [
-      {
-        title: "Jadi Dev",
-        badge: "Beta",
-        desc: "A short quiz for Computer Science students who aren't sure which specialization group to pick. Twelve casual questions lead to a matching group, a specific role, career paths, and three first steps to try this week.",
-        tools: ["HTML", "CSS", "JavaScript", "Google Apps Script"],
-        thumb: "assets/Web/jadidev-start-thumb.jpg",   // gambar kartu di jendela folder
-        peek: "assets/Web/jadidev-cover.jpg",          // gambar 4:5 yang mengintip dari sampul folder (kalau tidak diisi, memakai thumb)
-        ratio: "2 / 1",
-        gallery: [
-          {
-            caption: "Start",
-            desc: "The start screen introduces the quiz and the four specialization groups.",
-            thumb: "assets/Web/jadidev-start-thumb.jpg",
-            src: "assets/Web/jadidev-start.jpg"
-          },
-          {
-            caption: "Result",
-            desc: "The result shows the best-matching group, a specific role, possible careers, and a match score for every group.",
-            thumb: "assets/Web/jadidev-result-thumb.jpg",
-            src: "assets/Web/jadidev-result.jpg"
-          }
-        ],
-        features: [
-          "12 casual questions with no right or wrong answers",
-          "Matches you to one of four specialization groups",
-          "Narrows it down to a specific role out of 16",
-          "Career paths and three first steps to try this week",
-          "Suggestion form and public reviews, stored in Google Sheets"
-        ],
-        live: "https://jaticoder.github.io/Jadi-Dev/",
-        github: "https://github.com/jaticoder/Jadi-Dev"
-      },
-      {
-        title: "Compile & Conquer",
-        badge: "In development",
-        desc: "A 2D pixel-art browser game for learning C++. Every level has one boss: write the program correctly and the boss goes down. Made for fellow Computer Science freshmen who are just starting to code.",
-        tools: ["HTML", "CSS", "JavaScript"],
-        thumb: "assets/Web/compile-menu-thumb.jpg",   // gambar kartu di jendela folder
-        peek: "assets/Web/compile-cover.jpg",          // gambar 4:5 yang mengintip dari sampul folder (kalau tidak diisi, memakai thumb)
-        ratio: "16 / 9",
-        gallery: [
-          {
-            caption: "Main Menu",
-            desc: "The start screen: the hero faces the first boss, the Print Slime, with buttons to continue, open settings, or go back to the portfolio.",
-            thumb: "assets/Web/compile-menu-thumb.jpg",
-            src: "assets/Web/compile-menu.jpg"
-          },
-          {
-            caption: "Level 1",
-            desc: "Level 1 teaches cout. The task and the expected output sit on the left, and the code editor with faded guide text sits on the right.",
-            thumb: "assets/Web/compile-level-thumb.jpg",
-            src: "assets/Web/compile-level.jpg"
-          }
-        ],
-        features: [
-          "One boss per concept, from cout all the way to loops",
-          "Real C++ code, compiled online and checked against the expected output",
-          "Grey ghost text that guides you, and you still type everything yourself",
-          "Friendly error messages instead of raw compiler errors",
-          "No lives, no timer, so you can retry as many times as you need",
-          "Symbol buttons for typing code comfortably on a phone"
-        ],
-        live: "https://jaticoder.github.io/Compile-and-Conquer/",
-        github: "https://github.com/jaticoder/Compile-and-Conquer"
-      }
+    cat: "Game", title: "Pandora: Fang", badge: "Early stage",
+    desc: "A side-view pixel-art RPG starring Lino. It's still at the very beginning: the hero can already move and jump, and the world around him is slowly being built.",
+    tools: ["Unity", "C#", "Pixelorama"],
+    features: [
+      "Hand-drawn pixel-art hero with idle, run, jump and defend animations",
+      "Side-view movement and jumping in Unity",
+      "Layered parallax world planned for the levels"
     ]
   },
   {
-    name: "Graphic Design",
-    items: [
-      {
-        title: "Thuram",
-        badge: "Poster",
-        desc: "Thuram (Inter Milan) poster on a lavender background with a big dark-blue circle. A brush-style title across the top, with touches of the French flag colors in the corners.",
-        tools: designTools,
-        thumb: "assets/desain/thuram-thumb.jpg",
-        image: "assets/desain/thuram.jpg"
-      },
-      {
-        title: "Neymar",
-        badge: "Poster",
-        desc: "Neymar poster in a Barcelona kit. A cream background with a halftone dot texture, slanted name letters striped in blue and red, and several photo cutouts layered together. The tagline reads 'The Last Jogo Bonito'.",
-        tools: designTools,
-        thumb: "assets/desain/neymar-thumb.jpg",
-        image: "assets/desain/neymar.jpg"
-      },
-      {
-        title: "Rashford",
-        badge: "Poster",
-        desc: "Rashford poster in a Barcelona jersey. A deep dark-blue mood with a giant gradient name behind three photo cutouts, plus a glow effect along the edges.",
-        tools: designTools,
-        thumb: "assets/desain/rashford-thumb.jpg",
-        image: "assets/desain/rashford.jpg"
-      },
-      {
-        title: "Cristiano Ronaldo",
-        badge: "Poster",
-        desc: "'The GOAT' poster for Cristiano Ronaldo at Al Nassr. Black-and-white photos with thick white outlines, paired with yellow kits that keep their color, over a stadium background and a large club logo.",
-        tools: designTools,
-        thumb: "assets/desain/ronaldo-thumb.jpg",
-        image: "assets/desain/ronaldo.jpg"
-      },
-      {
-        title: "Lionel Messi",
-        badge: "Poster",
-        desc: "Messi poster in Inter Miami pink. A big close-up face meets a small figure running to celebrate a goal, complete with curved text reading 'The Greatest of All Time', the number 10, and a signature.",
-        tools: designTools,
-        thumb: "assets/desain/messi-thumb.jpg",
-        image: "assets/desain/messi.jpg"
-      },
-      {
-        title: "Bruno Fernandes",
-        badge: "Poster",
-        desc: "Bruno Fernandes poster (Manchester United, number 8). Big 'FERNANDES' typography sits behind the player, with a faint giant number 8 and a brush-style handwritten 'Bruno' over a red grainy background.",
-        tools: designTools,
-        thumb: "assets/desain/bruno-thumb.jpg",
-        image: "assets/desain/bruno.jpg"
-      }
-    ]
+    cat: "Web", title: "Jadi Dev", badge: "Beta",
+    desc: "A short quiz for Computer Science students who aren't sure which specialization group to pick. Twelve casual questions lead to a matching group, a specific role, career paths, and three first steps to try this week.",
+    tools: ["HTML", "CSS", "JavaScript", "Google Apps Script"],
+    thumb: "assets/Web/jadidev-cover.jpg",
+    gallery: [
+      { caption: "Start", desc: "The start screen introduces the quiz and the four specialization groups.", thumb: "assets/Web/jadidev-start-thumb.jpg", src: "assets/Web/jadidev-start.jpg" },
+      { caption: "Result", desc: "The result shows the best-matching group, a specific role, possible careers, and a match score for every group.", thumb: "assets/Web/jadidev-result-thumb.jpg", src: "assets/Web/jadidev-result.jpg" }
+    ],
+    features: [
+      "12 casual questions with no right or wrong answers",
+      "Matches you to one of four specialization groups",
+      "Narrows it down to a specific role out of 16",
+      "Career paths and three first steps to try this week",
+      "Suggestion form and public reviews, stored in Google Sheets"
+    ],
+    live: "https://jaticoder.github.io/Jadi-Dev/",
+    github: "https://github.com/jaticoder/Jadi-Dev"
   },
-  // Folder "Coming Soon" dimatikan sementara supaya barisnya tetap simetris. Mau dinyalakan lagi? Hapus dua garis miring di depan baris di bawah ini.
-  // { name: "Coming Soon", soon: true, items: [] }
+  {
+    cat: "Web", title: "Compile & Conquer", badge: "In development",
+    desc: "A 2D pixel-art browser game for learning C++. Every level has one boss: write the program correctly and the boss goes down. Made for fellow Computer Science freshmen who are just starting to code.",
+    tools: ["HTML", "CSS", "JavaScript"],
+    thumb: "assets/Web/compile-cover.jpg",
+    gallery: [
+      { caption: "Main Menu", desc: "The start screen: the hero faces the first boss, the Print Slime, with buttons to continue, open settings, or go back to the portfolio.", thumb: "assets/Web/compile-menu-thumb.jpg", src: "assets/Web/compile-menu.jpg" },
+      { caption: "Level 1", desc: "Level 1 teaches cout. The task and the expected output sit on the left, and the code editor with faded guide text sits on the right.", thumb: "assets/Web/compile-level-thumb.jpg", src: "assets/Web/compile-level.jpg" }
+    ],
+    features: [
+      "One boss per concept, from cout all the way to loops",
+      "Real C++ code, compiled online and checked against the expected output",
+      "Grey ghost text that guides you, and you still type everything yourself",
+      "Friendly error messages instead of raw compiler errors",
+      "No lives, no timer, so you can retry as many times as you need",
+      "Symbol buttons for typing code comfortably on a phone"
+    ],
+    live: "https://jaticoder.github.io/Compile-and-Conquer/",
+    github: "https://github.com/jaticoder/Compile-and-Conquer"
+  },
+  {
+    cat: "Graphic Design", title: "Thuram", badge: "Poster", tools: designTools,
+    desc: "Thuram (Inter Milan) poster on a lavender background with a big dark-blue circle. A brush-style title across the top, with touches of the French flag colors in the corners.",
+    thumb: "assets/desain/thuram-thumb.jpg", image: "assets/desain/thuram.jpg"
+  },
+  {
+    cat: "Graphic Design", title: "Neymar", badge: "Poster", tools: designTools,
+    desc: "Neymar poster in a Barcelona kit. A cream background with a halftone dot texture, slanted name letters striped in blue and red, and several photo cutouts layered together. The tagline reads 'The Last Jogo Bonito'.",
+    thumb: "assets/desain/neymar-thumb.jpg", image: "assets/desain/neymar.jpg"
+  },
+  {
+    cat: "Graphic Design", title: "Rashford", badge: "Poster", tools: designTools,
+    desc: "Rashford poster in a Barcelona jersey. A deep dark-blue mood with a giant gradient name behind three photo cutouts, plus a glow effect along the edges.",
+    thumb: "assets/desain/rashford-thumb.jpg", image: "assets/desain/rashford.jpg"
+  },
+  {
+    cat: "Graphic Design", title: "Cristiano Ronaldo", badge: "Poster", tools: designTools,
+    desc: "'The GOAT' poster for Cristiano Ronaldo at Al Nassr. Black-and-white photos with thick white outlines, paired with yellow kits that keep their color, over a stadium background and a large club logo.",
+    thumb: "assets/desain/ronaldo-thumb.jpg", image: "assets/desain/ronaldo.jpg"
+  },
+  {
+    cat: "Graphic Design", title: "Lionel Messi", badge: "Poster", tools: designTools,
+    desc: "Messi poster in Inter Miami pink. A big close-up face meets a small figure running to celebrate a goal, complete with curved text reading 'The Greatest of All Time', the number 10, and a signature.",
+    thumb: "assets/desain/messi-thumb.jpg", image: "assets/desain/messi.jpg"
+  },
+  {
+    cat: "Graphic Design", title: "Bruno Fernandes", badge: "Poster", tools: designTools,
+    desc: "Bruno Fernandes poster (Manchester United, number 8). Big 'FERNANDES' typography sits behind the player, with a faint giant number 8 and a brush-style handwritten 'Bruno' over a red grainy background.",
+    thumb: "assets/desain/bruno-thumb.jpg", image: "assets/desain/bruno.jpg"
+  }
 ];
 
-const el = (tag, cls, text) => {
-  const n = document.createElement(tag);
-  if (cls) n.className = cls;
-  if (text) n.textContent = text;
-  return n;
-};
-const FOLDER_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>';
-const countText = (n) => (n ? `${n} ${n === 1 ? "item" : "items"}` : "Empty");
-
-const folderRow = document.getElementById("folder-row");
-const explorer = document.getElementById("explorer");
-const viewer = document.getElementById("viewer");
-
-if (folderRow && explorer && viewer) {
-  const exSide = document.getElementById("ex-side");
-  const exBody = document.getElementById("ex-body");
-  const exTitle = document.getElementById("ex-title");
-  const exPath = document.getElementById("ex-path");
-  const exStatus = document.getElementById("ex-status");
-  const exClose = document.getElementById("ex-close");
-  const vwBox = viewer.querySelector(".vw-img");
-  const vwImg = document.getElementById("vw-img");
-  const vwBadge = document.getElementById("vw-badge");
-  const vwTitle = document.getElementById("vw-title");
-  const vwDesc = document.getElementById("vw-desc");
-  const vwToolsWrap = document.getElementById("vw-tools-wrap");
-  const vwTools = document.getElementById("vw-tools");
-  const vwLinks = document.getElementById("vw-links");
-  const vwPrev = document.getElementById("vw-prev");
-  const vwNext = document.getElementById("vw-next");
-  const vwBack = document.getElementById("vw-back");
-  const vwStats = document.getElementById("vw-stats");
-  const vwFeatWrap = document.getElementById("vw-feat-wrap");
-  const vwFeatTitle = document.getElementById("vw-feat-title");
-  const vwFeat = document.getElementById("vw-feat");
-  const exWin = explorer.querySelector(".win");
-  const vwCap = document.getElementById("vw-cap");
-  const vwCount = document.getElementById("vw-count");
-  const vwGalWrap = document.getElementById("vw-gal-wrap");
-  const vwStrip = document.getElementById("vw-strip");
-  const vwShotDesc = document.getElementById("vw-shotdesc");
-  let cur = 0, curItem = 0, shot = 0, opener = null, fileOpener = null;
-
-  const lockScroll = () => document.documentElement.classList.toggle("modal-open", !explorer.hidden);   // halaman detail sekarang ada DI DALAM jendela folder, jadi cukup cek jendelanya
-  const show = (box) => { box.hidden = false; lockScroll(); requestAnimationFrame(() => box.classList.add("open")); };
-  const hide = (box, after) => {
-    box.classList.remove("open");
-    setTimeout(() => { box.hidden = true; lockScroll(); if (after) after(); }, 300);
-  };
-
-  // ----- isi jendela folder -----
-  const showFolder = (i) => {
-    cur = i;
-    const f = folders[i];
-    exTitle.textContent = f.name;
-    exPath.textContent = f.name;
-    exStatus.textContent = countText(f.items.length);
-
-    exSide.textContent = "";                       // daftar folder di kiri
-    folders.forEach((g, k) => {
-      const b = el("button", "side-item" + (k === i ? " on" : "") + (g.soon ? " soon" : ""));
-      b.type = "button";
-      b.insertAdjacentHTML("afterbegin", FOLDER_SVG);
-      b.append(el("span", null, g.name));
-      b.addEventListener("click", () => showFolder(k));
-      exSide.appendChild(b);
-    });
-
-    exBody.textContent = "";                       // isi folder di kanan
-    exBody.scrollTop = 0;
-    if (!f.items.length) {
-      exBody.appendChild(el("p", "win-empty", "This folder is empty for now. New work is coming soon."));
-      return;
-    }
-    f.items.forEach((it, n) => {
-      const file = el("button", "file");
-      file.type = "button";
-      file.style.setProperty("--n", n);
-      file.setAttribute("aria-label", `View ${it.title}`);
-      const th = el("span", "file-thumb skeleton");   // skeleton shimmer sampai gambar siap
-      if (it.ratio) th.style.setProperty("--ratio", it.ratio);
-      const img = new Image();
-      img.alt = it.title; img.decoding = "async";
-      img.onload = () => { th.appendChild(img); th.classList.remove("skeleton"); };
-      img.onerror = () => th.classList.remove("skeleton");
-      img.src = it.thumb;
-      file.append(th, el("span", "file-name", it.title));
-      file.addEventListener("click", () => openViewer(n, file));
-      exBody.appendChild(file);
-    });
-  };
-
-  const openExplorer = (i, from) => {
-    opener = from;
-    viewer.hidden = true; viewer.classList.remove("open"); exWin.classList.remove("detail");
-    showFolder(i);
-    show(explorer);
-    setTimeout(() => exClose.focus({ preventScroll: true }), 60);
-  };
-  const closeExplorer = () => hide(explorer, () => {
-    viewer.hidden = true; viewer.classList.remove("open"); exWin.classList.remove("detail");   // reset halaman detail kalau jendela ditutup saat detail terbuka
-    if (opener) opener.focus({ preventScroll: true });
-  });
-  exClose.addEventListener("click", closeExplorer);
-  explorer.addEventListener("click", (e) => { if (e.target === explorer) closeExplorer(); });
-
-  // ----- popup detail karya (bisa berupa galeri screenshot dan GIF) -----
-  const shotsOf = (it) => (it.gallery && it.gallery.length ? it.gallery : null);
-
-  const renderShot = () => {                       // tampilkan gambar ke-"shot" dari karya yang sedang dibuka
-    const it = folders[cur].items[curItem];
-    const shots = shotsOf(it);
-    const sh = shots ? shots[shot] : { src: it.image };
-    vwBox.classList.add("skeleton");
-    vwImg.onload = () => vwBox.classList.remove("skeleton");
-    vwImg.onerror = () => vwBox.classList.remove("skeleton");
-    vwImg.alt = sh.caption ? `${it.title}: ${sh.caption}` : it.title;
-    vwImg.src = sh.src;
-    if (vwImg.complete && vwImg.naturalWidth) vwBox.classList.remove("skeleton");
-    vwCap.textContent = sh.caption || "";
-    vwCount.textContent = shots && shots.length > 1 ? `${shot + 1} / ${shots.length}` : "";
-    vwShotDesc.textContent = sh.desc || "";
-    vwShotDesc.hidden = !sh.desc;
-    [...vwStrip.children].forEach((b, k) => b.classList.toggle("on", k === shot));
-  };
-
-  const openViewer = (n, from) => {
-    if (from) fileOpener = from;
-    curItem = n;
-    shot = 0;
-    const it = folders[cur].items[n];
-    const shots = shotsOf(it);
-    vwBadge.textContent = it.badge || "";
-    vwBadge.hidden = !it.badge;
-    vwTitle.textContent = it.title;
-    vwDesc.textContent = it.desc || "";
-    vwTools.textContent = "";
-    (it.tools || []).forEach((name) => {            // logo + nama tool (huruf cadangan kalau file logo belum ada)
-      const t = toolLogos[name] || {};
-      const chip = el("span", "dt-tool");
-      const box = el("span", "logo-box");
-      box.dataset.fallback = t.fb || name.slice(0, 2);
-      box.style.setProperty("--c", t.c || "#222");
-      if (t.src) { const im = new Image(); im.alt = ""; im.src = t.src; im.onerror = () => im.remove(); box.appendChild(im); }
-      chip.append(box, el("span", null, name));
-      vwTools.appendChild(chip);
-    });
-    vwToolsWrap.hidden = !(it.tools && it.tools.length);
-    vwLinks.textContent = "";                      // tombol link: kalau field-nya ada tapi masih kosong, tampil redup "Coming soon"
-    [["live", "btn btn-solid", "Open live site"], ["itch", "btn btn-solid", "Play on itch.io"], ["github", "btn btn-ghost", "Source code"]].forEach(([key, cls, label]) => {
-      if (!(key in it)) return;
-      if (!it[key]) { vwLinks.appendChild(el("span", "dt-nolink", label + " · soon")); return; }
-      const a = el("a", cls, label);
-      a.href = it[key]; a.target = "_blank"; a.rel = "noopener";
-      vwLinks.appendChild(a);
-    });
-    const feats = it.features || [];               // kartu Key Features (isi lewat field "features": [...] di data karya)
-    vwFeat.textContent = "";
-    feats.forEach((t) => vwFeat.appendChild(el("li", null, t)));
-    vwFeatTitle.textContent = it.featuresTitle || "Key Features";
-    vwFeatWrap.hidden = !feats.length;
-    vwStats.textContent = "";                      // kotak statistik kecil
-    [[(it.tools || []).length, "Tools Used"], [shots ? shots.length : 1, "Images"], [feats.length, "Key Features"]].forEach(([num, label]) => {
-      if (!num) return;
-      const box = el("div", "dt-stat");
-      box.append(el("b", null, String(num)), el("span", null, label));
-      vwStats.appendChild(box);
-    });
-    exPath.textContent = `${folders[cur].name} \u203A ${it.title}`;
-    exStatus.textContent = `${n + 1} of ${folders[cur].items.length} items`;
-    const gallery = !!(shots && shots.length > 1);
-    vwStrip.textContent = "";                      // deretan gambar kecil di bawah deskripsi
-    vwGalWrap.hidden = !gallery;
-    if (gallery) shots.forEach((sh, k) => {
-      const b = el("button", "vw-thumb");
-      b.type = "button";
-      b.setAttribute("aria-label", `Show ${sh.caption || "image " + (k + 1)}`);
-      const im = new Image();
-      im.alt = ""; im.decoding = "async"; im.src = sh.thumb || sh.src;
-      b.appendChild(im);
-      b.addEventListener("click", () => { shot = k; renderShot(); });
-      vwStrip.appendChild(b);
-    });
-    renderShot();
-    vwPrev.hidden = vwNext.hidden = gallery ? false : folders[cur].items.length < 2;
-    if (viewer.hidden) {                           // halaman detail muncul DI DALAM jendela folder, jendelanya melebar
-      viewer.hidden = false; exWin.classList.add("detail");
-      requestAnimationFrame(() => viewer.classList.add("open"));
-      exBody.parentElement.scrollTop = 0;
-      setTimeout(() => vwBack.focus({ preventScroll: true }), 60);
-    }
-    viewer.scrollTop = 0;
-  };
-
-  const step = (d) => {                            // panah: geser gambar di galeri, atau pindah karya kalau tidak ada galeri
-    const items = folders[cur].items;
-    const shots = shotsOf(items[curItem]);
-    if (shots && shots.length > 1) { shot = (shot + d + shots.length) % shots.length; renderShot(); return; }
-    openViewer((curItem + d + items.length) % items.length);
-  };
-
-  let swipeX = null;                               // geser jari atau mouse di atas gambar
-  vwBox.addEventListener("pointerdown", (e) => { swipeX = e.target.closest(".vw-nav") ? null : e.clientX; });
-  vwBox.addEventListener("pointerup", (e) => {
-    if (swipeX === null) return;
-    const dx = e.clientX - swipeX;
-    swipeX = null;
-    if (Math.abs(dx) > 50) step(dx < 0 ? 1 : -1);
-  });
-  vwBox.addEventListener("pointercancel", () => { swipeX = null; });
-  const closeViewer = () => {                      // tombol Back: kembali ke daftar karya
-    viewer.classList.remove("open"); viewer.hidden = true; exWin.classList.remove("detail");
-    exPath.textContent = folders[cur].name;
-    exStatus.textContent = countText(folders[cur].items.length);
-    if (fileOpener && fileOpener.isConnected) fileOpener.focus({ preventScroll: true });
-  };
-  vwPrev.addEventListener("click", () => step(-1));
-  vwNext.addEventListener("click", () => step(1));
-  vwBack.addEventListener("click", closeViewer);
-
-  addEventListener("keydown", (e) => {
-    if (!viewer.hidden) {
-      if (e.key === "Escape") closeViewer();
-      else if (e.key === "ArrowRight") step(1);
-      else if (e.key === "ArrowLeft") step(-1);
-    } else if (!explorer.hidden && e.key === "Escape") closeExplorer();
-  });
-
-  // ----- baris folder di halaman -----
-  folderRow.classList.toggle("many", folders.length > 3);   // garis geser kanan-kiri hanya aktif kalau foldernya lebih dari tiga
-  const peekAuto = !matchMedia("(prefers-reduced-motion: reduce)").matches;
-  folders.forEach((f, idx) => {
-    const btn = el("button", "folder reveal" + (f.soon ? " soon" : ""));
-    btn.type = "button";
-    btn.style.setProperty("--d", idx);
-    btn.setAttribute("aria-label", f.soon ? "Coming Soon folder, nothing inside yet" : `Open folder ${f.name}, ${countText(f.items.length)}`);
-
-    const art = el("span", "f-art");
-    const peek = el("span", "f-peek");
-    const n = f.items.length;
-    const roll = n > 3;                             // lebih dari 3 poster: kartunya bergulir
-    const shown = roll ? 4 : Math.min(3, n);        // 3 kartu terlihat + 1 kartu yang menunggu di belakang
-    peek.dataset.n = roll ? "roll" : shown;
-    const cardEls = [];
-    for (let k = 0; k < shown; k++) {               // poster yang mengintip dari folder
-      const card = el("span", "peek-card");
-      const im = new Image();
-      im.alt = ""; im.decoding = "async";
-      const pk = f.items[k < 3 ? k : n - 1];
-      im.src = pk.peek || pk.thumb;    // kartu ke-4 menunggu dengan poster terakhir
-      if (roll) card.dataset.slot = k < 3 ? k : 4;  // slot: 0 kiri, 1 tengah, 2 kanan, 3 menyelinap ke belakang, 4 menunggu di kiri
-      card.appendChild(im);
-      peek.appendChild(card);
-      cardEls.push(card);
-    }
-    art.append(el("span", "f-back"), peek, el("span", "f-front"));
-    btn.append(art, el("span", "f-name", f.name), el("span", "f-meta", f.soon ? "Stay tuned" : countText(f.items.length)), el("span", "f-hint", f.soon ? "" : "Click to open"));
-    folderRow.appendChild(btn);
-
-    btn.addEventListener("click", () => {
-      if (!f.soon) { openExplorer(idx, btn); return; }
-      btn.classList.add("wiggle");                 // folder kosong: cuma bergoyang
-      btn.querySelector(".f-hint").textContent = "Nothing inside yet";
-      setTimeout(() => btn.classList.remove("wiggle"), 600);
-    });
-
-    if (peekAuto && roll) {                         // kartu bergulir: kiri ke tengah, tengah ke kanan, kanan menyelinap ke belakang
-      let off = 0, visible = false, hover = false;
-      new IntersectionObserver(([e]) => { visible = e.isIntersecting; }, { threshold: 0.2 }).observe(btn);
-      btn.addEventListener("pointerenter", () => { hover = true; });
-      btn.addEventListener("pointerleave", () => { hover = false; });
-      setInterval(() => {
-        if (!visible || hover || document.hidden) return;
-        off = (off - 1 + n) % n;                    // nomor poster yang masuk dari kiri
-        cardEls.forEach((c) => {                    // semua kartu geser satu slot (animasinya diatur CSS)
-          const slot = +c.dataset.slot;
-          c.dataset.slot = slot === 4 ? 0 : slot + 1;
-        });
-        setTimeout(() => {                          // kartu yang sudah di belakang pindah diam-diam ke antrean kiri
-          const gone = cardEls.find((c) => c.dataset.slot === "3");
-          if (!gone) return;
-          gone.querySelector("img").src = f.items[(off - 1 + n) % n].thumb;   // poster untuk giliran berikutnya
-          gone.style.transition = "none";
-          gone.dataset.slot = 4;
-          void gone.offsetWidth;
-          gone.style.transition = "";
-        }, 800);
-      }, 4200);
-    }
-  });
-}
-
-// ===== MICRO INTERACTION =====
-document.documentElement.classList.add("js");
-
-// Muncul pelan-pelan saat di-scroll
-const reveal = new IntersectionObserver((list) => list.forEach((e) => {
-  if (e.isIntersecting) { e.target.classList.add("in"); reveal.unobserve(e.target); }
-}), { threshold: 0.15 });
-document.querySelectorAll(".reveal").forEach((el) => reveal.observe(el));
-
-// Garis progress scroll di atas halaman
-const bar = document.querySelector(".progress");
-addEventListener("scroll", () => {
-  const d = document.documentElement;
-  bar.style.transform = `scaleX(${d.scrollTop / (d.scrollHeight - d.clientHeight)})`;
-}, { passive: true });
-
-// Menu nav menyala sesuai section yang sedang dilihat
-const navLinks = [...document.querySelectorAll(".nav nav a, .rail-l a")];
-const spy = new IntersectionObserver((list) => list.forEach((e) => {
-  if (e.isIntersecting) document.documentElement.classList.toggle("past-hero", e.target.id !== "home");   // rail samping muncul setelah hero
-  if (e.isIntersecting) navLinks.forEach((a) => a.classList.toggle("active", a.getAttribute("href") === "#" + e.target.id));
-}), { rootMargin: "-45% 0px -50% 0px" });
-document.querySelectorAll("main section[id]").forEach((s) => spy.observe(s));
-
-// Efek riak saat tombol diklik
-document.addEventListener("click", (e) => {
-  const btn = e.target.closest(".btn");
-  if (!btn) return;
-  const r = btn.getBoundingClientRect();
-  const size = Math.max(r.width, r.height);
-  const dot = document.createElement("span");
-  dot.className = "ripple";
-  dot.style.cssText = `width:${size}px;height:${size}px;left:${e.clientX - r.left - size / 2}px;top:${e.clientY - r.top - size / 2}px`;
-  btn.appendChild(dot);
-  setTimeout(() => dot.remove(), 600);
-});
-
-// Tumpukan foto: kartu bergulir (kiri ke tengah, tengah ke kanan, kanan menyelinap ke belakang).
-// Klik, geser, atau tombol panah untuk berganti. Tiap tumpukan berjalan sendiri.
-document.querySelectorAll(".stack-group").forEach((group, n) => {
-  const stack = group.querySelector(".photo-stack");
-  const dotsBox = group.querySelector(".stack-dots");
-  const cards = [...stack.querySelectorAll(".pcard")];
-  const dots = cards.map(() => dotsBox.appendChild(document.createElement("i")));
-  const roll = cards.length >= 3;                  // kurang dari 3 foto: tidak bergulir
-  // slot kartu: 0 kiri, 1 tengah, 2 kanan, 3 menyelinap ke belakang, 4 menunggu di sisi kiri (tampilannya diatur CSS)
-  const slotOf = (c) => +c.dataset.slot;
-  const setSlot = (c, s) => { c.dataset.slot = s; c.classList.toggle("top", s === 1); };
-  const find = (s) => cards.find((c) => slotOf(c) === s);
-  const queue = [];                                // kartu yang menunggu giliran masuk dari kiri
-  let busy = false, drag = false, moved = false, sx = 0, dx = 0;
-
-  const showDots = () => dots.forEach((d, k) => d.classList.toggle("on", slotOf(cards[k]) === 1));
-  cards.forEach((c, k) => {                        // susunan awal: foto pertama di tengah, kedua di kiri, terakhir di kanan
-    const s = k === 0 ? 1 : k === 1 ? 0 : k === cards.length - 1 ? 2 : 4;
-    setSlot(c, s);
-    if (s === 4) queue.push(c);
-  });
-  showDots();
-
-  const jump = (c, s) => {                         // pindah slot tanpa animasi (hanya untuk kartu yang sedang tak terlihat)
-    c.style.transition = "none";
-    setSlot(c, s);
-    void c.offsetWidth;
-    c.style.transition = "";
-  };
-
-  const next = () => {                             // kiri ke tengah, tengah ke kanan, kanan ke belakang, kartu baru masuk dari kiri
-    if (busy || !roll) return;
-    busy = true;
-    const L = find(0), C = find(1), R = find(2);
-    const enter = queue.shift();
-    if (L) setSlot(L, 1);
-    if (C) setSlot(C, 2);
-    if (R) setSlot(R, 3);
-    if (enter) setSlot(enter, 0);
-    showDots();
-    setTimeout(() => {
-      if (R) { jump(R, 4); queue.push(R); }        // yang sudah di belakang pindah diam-diam ke antrean kiri
-      if (!enter && R) { const nx = queue.shift(); requestAnimationFrame(() => setSlot(nx, 0)); }   // hanya 3 foto: masuk menyusul
-      busy = false;
-    }, 760);
-  };
-
-  const prev = () => {                             // kebalikannya: tengah ke kiri, kanan ke tengah, kartu baru muncul dari belakang kanan
-    if (busy || !roll) return;
-    if (!queue.length) { next(); return; }
-    busy = true;
-    const L = find(0), C = find(1), R = find(2);
-    const enter = queue.pop();
-    jump(enter, 3);
-    if (L) setSlot(L, 4);
-    if (C) setSlot(C, 0);
-    if (R) setSlot(R, 1);
-    setSlot(enter, 2);
-    showDots();
-    setTimeout(() => { if (L) queue.unshift(L); busy = false; }, 760);
-  };
-
-  stack.addEventListener("pointerdown", (e) => {
-    const top = find(1);
-    if (busy || !top || e.target.closest(".pcard") !== top) return;
-    drag = true; moved = false; sx = e.clientX; dx = 0;
-    top.classList.add("dragging");
-    stack.setPointerCapture(e.pointerId);
-  });
-  stack.addEventListener("pointermove", (e) => {
-    if (!drag) return;
-    dx = e.clientX - sx;
-    if (Math.abs(dx) > 5) moved = true;
-    const lim = Math.max(-70, Math.min(70, dx));   // kartu hanya ikut bergeser sedikit, tidak menutupi teks
-    find(1).style.transform = `translateX(${lim}px) rotate(${lim / 14}deg)`;
-  });
-  const end = () => {
-    if (!drag) return;
-    drag = false;
-    const top = find(1);
-    top.classList.remove("dragging");
-    top.style.transform = "";
-    if (Math.abs(dx) > 80) { if (dx > 0) next(); else prev(); }   // geser ke kanan = maju, ke kiri = mundur
-    else if (!moved) next();                                       // klik biasa
-    start();
-  };
-  stack.addEventListener("pointerup", end);
-  stack.addEventListener("pointercancel", end);
-  stack.addEventListener("keydown", (e) => {
-    if (e.key === "ArrowRight") next();
-    if (e.key === "ArrowLeft") prev();
-    start();
-  });
-
-  // Ganti foto otomatis tiap 4 detik. Berhenti saat kursor di atas foto, tab disembunyikan, atau tumpukan tidak terlihat.
-  const autoplay = !matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let timer = null, visible = false, hover = false;
-  const start = () => {
-    clearInterval(timer);
-    if (autoplay) timer = setInterval(() => { if (visible && !hover && !drag && !document.hidden) next(); }, 4000);
-  };
-  new IntersectionObserver(([e]) => { visible = e.isIntersecting; }, { threshold: 0.3 }).observe(stack);
-  stack.addEventListener("pointerenter", () => { hover = true; });
-  stack.addEventListener("pointerleave", () => { hover = false; });
-  setTimeout(start, n * 2000);                     // tumpukan kedua mulai telat 2 detik supaya tidak serempak
-});
-
-// Tombol salin email (alamatnya diambil otomatis dari tombol Kirim email)
-const mailLink = document.getElementById("mail-link");
-const copyBtn = document.getElementById("copy-mail");
-if (mailLink && copyBtn) {
-  copyBtn.addEventListener("click", async () => {
-    const email = mailLink.getAttribute("href").replace("mailto:", "");
-    try { await navigator.clipboard.writeText(email); copyBtn.textContent = "Copied ✓"; }
-    catch { copyBtn.textContent = email; }
-    setTimeout(() => { copyBtn.textContent = "Copy email"; }, 2000);
-  });
-}
-
-// Chatbox kontak: kirim pesan ke email lewat FormSubmit, lalu tampilkan konfirmasi
-const form = document.getElementById("contact-form");
-if (form) {
-  const chat = document.getElementById("chat-body");
-  const toBottom = () => requestAnimationFrame(() => chat.scrollTo({ top: chat.scrollHeight, behavior: "smooth" }));
-  const bubble = (cls, text) => {
-    const b = document.createElement("div");
-    b.className = "bubble " + cls;
-    b.textContent = text;
-    chat.appendChild(b);
-    toBottom();
-    return b;
-  };
-  form.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const data = new FormData(form);
-    const btn = form.querySelector("button[type=submit]");
-    const name = String(data.get("name")).trim();
-    btn.disabled = true; btn.textContent = "Sending...";
-    bubble("me", String(data.get("message")).trim());
-    const status = document.createElement("div");      // keterangan kecil di bawah pesan, seperti centang di aplikasi chat
-    status.className = "msg-status";
-    status.textContent = "Sending...";
-    chat.appendChild(status);
-    toBottom();
-    try {
-      const [res] = await Promise.all([
-        fetch(form.action, { method: "POST", headers: { Accept: "application/json" }, body: data }),
-        new Promise((r) => setTimeout(r, 700))
-      ]);
-      const json = await res.json().catch(() => ({}));
-      if (!res.ok || json.success === "false" || json.success === false) throw new Error("gagal");
-      status.className = "msg-status ok";
-      status.textContent = "✓ Message sent";
-      form.reset();
-      const typing = bubble("them typing", "");         // lalu balasan terpisah dari kamu
-      await new Promise((r) => setTimeout(r, 1000));
-      typing.className = "bubble them";
-      typing.textContent = `Thanks, ${name}! Your message is in my inbox, and I'll reply by email.`;
-    } catch {
-      status.className = "msg-status error";
-      status.textContent = "Not sent";
-      bubble("them error", "Your message wasn't sent. Please try again in a moment, or email me directly below.");
-    }
-    toBottom();
-    btn.disabled = false; btn.textContent = "Send";
-  });
-}
-
-// ===== PRESTASI DAN SERTIFIKAT =====
-// Mau tambah? Salin satu blok { ... }, tempel di bawahnya, jangan lupa koma.
+// Sertifikat dan prestasi. Mau tambah? Salin satu blok, jangan lupa koma.
 const achievements = [
-  {
-    badge: "Finalist",
-    title: "Artificial Intelligence Competition of Revolution",
-    org: "Informers Ideathon : AI Core 2026, Universitas Tanjungpura",
-    date: "10 October 2026",
-    thumb: "assets/sertifikat/aicor-thumb.jpg",   // gambar kecil di kartu
-    image: "assets/sertifikat/aicor.jpg"          // gambar besar saat diklik
-  },
-  {
-    badge: "Participant",
-    title: "UNTAN Programming Contest VI",
-    org: "Computer Science Student Association (HMIF), Universitas Tanjungpura",
-    date: "October 2026",
-    thumb: "assets/sertifikat/upc-thumb.jpg",
-    image: "assets/sertifikat/upc.jpg"
-  },
-  {
-    badge: "Participant",
-    title: "Powerful Persona Class",
-    org: "UNTAN INSPIRE: Self-Development Training, LSP UNTAN & Empat Pilar Learning Centre",
-    date: "21 November 2026",
-    thumb: "assets/sertifikat/powerful-persona-thumb.jpg",
-    image: "assets/sertifikat/powerful-persona.jpg"
-  },
-  {
-    badge: "Jago Koding",
-    title: "Programming Logic Fundamentals",
-    org: "Kodingmu.id",
-    date: "2 December 2026",
-    thumb: "assets/sertifikat/jago-koding-thumb.jpg",
-    image: "assets/sertifikat/jago-koding.jpg"
-  }
+  { badge: "Finalist", title: "Artificial Intelligence Competition of Revolution", org: "Informers Ideathon : AI Core 2026, Universitas Tanjungpura", date: "10 October 2026", thumb: "assets/sertifikat/aicor-thumb.jpg", image: "assets/sertifikat/aicor.jpg" },
+  { badge: "Participant", title: "UNTAN Programming Contest VI", org: "Computer Science Student Association (HMIF), Universitas Tanjungpura", date: "October 2026", thumb: "assets/sertifikat/upc-thumb.jpg", image: "assets/sertifikat/upc.jpg" },
+  { badge: "Participant", title: "Powerful Persona Class", org: "UNTAN INSPIRE: Self-Development Training, LSP UNTAN & Empat Pilar Learning Centre", date: "21 November 2026", thumb: "assets/sertifikat/powerful-persona-thumb.jpg", image: "assets/sertifikat/powerful-persona.jpg" },
+  { badge: "Jago Koding", title: "Programming Logic Fundamentals", org: "Kodingmu.id", date: "2 December 2026", thumb: "assets/sertifikat/jago-koding-thumb.jpg", image: "assets/sertifikat/jago-koding.jpg" }
 ];
 
-const achGrid = document.getElementById("achievement-grid");
-const lightbox = document.getElementById("lightbox");
-const lbImg = document.getElementById("lb-img");
+// Tech stack. Mau tambah? Salin satu baris { n, s?, src, fb, c }.
+const stackGroups = [
+  { title: "Programming languages", items: [
+    { n: "C#", s: "Main language", t: "C#" }, { n: "C++", t: "C++" }, { n: "Kotlin", t: "Kotlin" }, { n: "Python", src: "assets/tech/python.png", fb: "Py", c: "#3776ab" }, { n: "JavaScript", t: "JavaScript" }] },
+  { title: "Game engine and runtime", items: [{ n: "Unity", s: "Main engine", t: "Unity" }, { n: "Node.js", t: "Node.js" }] },
+  { title: "Web technologies", items: [{ n: "HTML", s: "Structure", t: "HTML" }, { n: "CSS", s: "Styling", t: "CSS" }, { n: "Apps Script", s: "by Google", t: "Google Apps Script" }] },
+  { title: "Code editors and IDEs", items: [{ n: "Android Studio", t: "Android Studio" }, { n: "VS Code", t: "VS Code" }, { n: "Antigravity", t: "Antigravity" }] },
+  { title: "Design and pixel art", items: [{ n: "Canva", t: "Canva" }, { n: "Picsart", t: "Picsart" }, { n: "Ibis Paint X", t: "Ibis Paint X" }, { n: "PixelLab", t: "PixelLab" }] },
+  { title: "Video editing", items: [{ n: "Alight Motion", t: "Alight Motion" }, { n: "CapCut", t: "CapCut" }] }
+];
 
-const openLightbox = (src, alt) => {
-  lbImg.src = src; lbImg.alt = alt;
-  lightbox.hidden = false;
-  requestAnimationFrame(() => lightbox.classList.add("open"));
-};
-const closeLightbox = () => {
-  lightbox.classList.remove("open");
-  setTimeout(() => { lightbox.hidden = true; lbImg.removeAttribute("src"); }, 300);
-};
+/* ===================== UTIL ===================== */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const fine = matchMedia("(pointer: fine)").matches;
+const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const store = { get: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { } } };
+const hash = (s) => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
+const mulberry = (a) => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
-if (achGrid && lightbox) {
-  let cur = 0, suppressClick = false;               // cur = nomor sertifikat yang sedang di tengah
-  const goTo = (idx, user) => carousel.goTo(idx, user);
-  achievements.forEach((a, i) => {
-    const card = document.createElement("article");
-    card.className = "card glass achv";
-    card.tabIndex = 0;
-    card.setAttribute("role", "button");
-    card.setAttribute("aria-label", `View certificate: ${a.badge}, ${a.title}`);
-    card.innerHTML = `
-      <div class="thumb skeleton"><span>${a.title}</span></div>
-      <div class="card-body">
-        <span class="award-badge">${a.badge}</span>
-        <h3>${a.title}</h3>
-        <p>${a.org}<br>${a.date}</p>
-        <div class="card-links"><span class="btn btn-ghost">View certificate</span></div>
-        <div class="sk-body" aria-hidden="true">
-          <span class="sk sk-pill skeleton"></span>
-          <span class="sk sk-title skeleton"></span>
-          <span class="sk sk-title short skeleton"></span>
-          <span class="sk sk-line skeleton"></span>
-          <span class="sk sk-line skeleton"></span>
-          <span class="sk sk-line xshort skeleton"></span>
-          <span class="sk sk-btn skeleton"></span>
-        </div>
-      </div>`;
-    achGrid.appendChild(card);
-
-    card.addEventListener("mousemove", (e) => {      // cahaya mengikuti kursor, sama seperti kartu project
-      const r = card.getBoundingClientRect();
-      card.style.setProperty("--mx", e.clientX - r.left + "px");
-      card.style.setProperty("--my", e.clientY - r.top + "px");
-    });
-    const open = () => openLightbox(a.image, `Certificate: ${a.badge}, ${a.title}`);
-    const activate = () => {                        // kartu tengah: buka sertifikat. Kartu samping: geser jadi tengah
-      if (suppressClick) { suppressClick = false; return; }
-      if (i === cur) open(); else goTo(i, true);
-    };
-    card.addEventListener("click", activate);
-    card.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); activate(); } });
-
-    const thumb = card.querySelector(".thumb");      // skeleton shimmer sampai gambar siap
-    const img = new Image();
-    img.draggable = false;                          // supaya menarik dengan mouse menggeser carousel, bukan menyeret gambar
-    img.alt = `Certificate: ${a.title}`;
-    img.onload = () => { thumb.innerHTML = ""; thumb.appendChild(img); thumb.classList.remove("skeleton"); };
-    img.onerror = () => thumb.classList.remove("skeleton");
-    img.src = a.thumb;
-  });
-  // ===== CAROUSEL SERTIFIKAT: tiga kartu sejajar, tengah jadi fokus, bisa diseret dan jalan sendiri =====
-  const AUTO_MS = 4500;                             // jeda pindah otomatis (milidetik). Isi 0 kalau tidak mau otomatis
-  const GAP = 0.82;                                 // jarak kartu samping dari tengah, dalam lebar kartu. Harus sama dengan 82% di style.css
-  const cards = [...achGrid.children];
-  const n = cards.length;
-  const lastO = new Array(n).fill(0);               // posisi tiap kartu (0 = tengah, ±1 = samping, ±2 = tersembunyi)
-  const dotsEl = document.getElementById("cert-dots");
-  const dots = achievements.map((a, i) => {
-    const b = document.createElement("button");
-    b.type = "button"; b.className = "cc-dot";
-    b.setAttribute("aria-label", `Show certificate ${i + 1}: ${a.title}`);
-    b.addEventListener("click", () => goTo(i, true));
-    dotsEl.appendChild(b);
-    return b;
-  });
-
-  // rupa kartu menurut jaraknya dari tengah (a = 0 tengah, 1 samping, 2 hilang). Dipakai saat diseret supaya perubahannya mengalir
-  const look = (a) => ({
-    s: a <= 1 ? 1 - 0.16 * a : Math.max(0.7, 0.84 - 0.14 * (a - 1)),
-    op: a <= 1 ? 1 - 0.5 * a : Math.max(0, 0.5 - 0.5 * (a - 1)),
-    br: a <= 1 ? 1 - 0.32 * a : 0.68
-  });
-
-  // fromDrag: kartu baru saja dilepas dari seretan, jadi posisi visualnya dijaga supaya tidak melompat
-  const layout = (delta, fromDrag = false, dragDx = 0, pitch = 0) => {
-    const dir = Math.sign(delta) || 1;
-    if (delta && !fromDrag) {                       // kartu yang sedang tersembunyi dipindah diam-diam ke sisi tempat ia akan masuk
-      cards.forEach((c, i) => {
-        if (Math.abs(lastO[i]) >= 2) { c.style.transition = "none"; c.style.setProperty("--o", 2 * dir); lastO[i] = 2 * dir; }
-      });
-      void achGrid.offsetWidth;                     // paksa browser menerapkan posisi itu lebih dulu
-      cards.forEach((c) => { c.style.transition = ""; });
-    }
-    const before = lastO.slice();
-    cards.forEach((c, i) => {
-      let o = ((i - cur) % n + n) % n;
-      if (o > n / 2) o -= n;
-      if (Math.abs(o) >= 2) {
-        if (delta) o = Math.abs(before[i]) <= 1 ? -2 * dir : before[i];   // yang baru keluar menyingkir ke belakang, yang sudah sembunyi tetap
-        else o = Math.sign(o) * 2;
-      }
-      lastO[i] = o;
-      c.style.setProperty("--o", o);
-      c.style.setProperty("--dx", fromDrag ? ((before[i] - o) * pitch + dragDx) + "px" : "0px");
-      c.classList.toggle("is-c", o === 0);
-      c.classList.toggle("is-s", Math.abs(o) === 1);
-      c.classList.toggle("is-x", Math.abs(o) >= 2);
-      c.tabIndex = o === 0 ? 0 : -1;
-      c.setAttribute("aria-hidden", Math.abs(o) >= 2 ? "true" : "false");
-    });
-    dots.forEach((d, i) => { d.classList.toggle("on", i === cur); d.setAttribute("aria-current", i === cur ? "true" : "false"); });
-  };
-
-  let timer = null, hoverPause = false, inView = true, dragPause = false;
-  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const certPanel = document.getElementById("panel-certificates");
-  const tick = () => {
-    if (hoverPause || dragPause || !inView || document.hidden || !lightbox.hidden) return;
-    if (certPanel && !certPanel.classList.contains("on")) return;      // tab Certificates sedang tidak dibuka
-    carousel.goTo(cur + 1, false);                  // geser otomatis: kartu berikutnya masuk dari kanan
-  };
-  const restart = () => { clearInterval(timer); if (AUTO_MS > 0 && !reduceMotion && n > 1) timer = setInterval(tick, AUTO_MS); };
-
-  const carousel = {
-    goTo(idx, user) {
-      const target = ((idx % n) + n) % n;
-      let delta = ((target - cur) % n + n) % n;
-      if (delta > n / 2) delta -= n;
-      if (!delta) return;
-      cur = target;
-      layout(delta);
-      if (user) restart();                          // setelah digeser manual, hitung ulang jeda otomatisnya
-    }
-  };
-
-  if (n > 1) {
-    document.getElementById("cert-prev").addEventListener("click", () => goTo(cur - 1, true));
-    document.getElementById("cert-next").addEventListener("click", () => goTo(cur + 1, true));
-    achGrid.addEventListener("keydown", (e) => {
-      if (e.key === "ArrowLeft") { e.preventDefault(); goTo(cur - 1, true); }
-      if (e.key === "ArrowRight") { e.preventDefault(); goTo(cur + 1, true); }
-    });
-
-    // ---- seret: kartu mengikuti jari atau mouse, lepas = kartu terdekat jadi tengah ----
-    let sx = 0, sy = 0, lastX = 0, lastT = 0, vx = 0, pid = null, pitch = 0, curDx = 0;
-    let down = false, dragging = false;
-    const applyDrag = (dx) => {
-      curDx = dx;
-      const t = dx / pitch, sg = dx < 0 ? -1 : 1;
-      cards.forEach((c, i) => {
-        if (Math.abs(lastO[i]) >= 2 && lastO[i] !== -2 * sg) {            // kartu tersembunyi menunggu di sisi tempat ia akan masuk
-          lastO[i] = -2 * sg; c.style.setProperty("--o", lastO[i]);
-        }
-        const a = Math.abs(lastO[i] + t), L = look(a);
-        c.style.setProperty("--dx", dx + "px");
-        c.style.setProperty("--s", L.s); c.style.setProperty("--op", L.op); c.style.setProperty("--br", L.br);
-        c.style.zIndex = String(10 - Math.round(a * 4));
-      });
-    };
-    const settle = (steps, dx) => {
-      if (steps) { cur = ((cur + steps) % n + n) % n; layout(steps, true, dx, pitch); }   // fase 1: ganti nomor posisi tanpa lompatan visual
-      void achGrid.offsetWidth;
-      achGrid.classList.remove("dragging");                                              // fase 2: animasi menyala, semua meluncur ke posisi akhir
-      cards.forEach((c) => {
-        c.style.setProperty("--dx", "0px");
-        ["--s", "--op", "--br"].forEach((p) => c.style.removeProperty(p));
-        c.style.zIndex = "";
-      });
-      if (!steps) { /* kembali ke tempat semula */ }
-      dots.forEach((d, i) => d.classList.toggle("on", i === cur));
-    };
-    achGrid.addEventListener("pointerdown", (e) => {
-      if (e.pointerType === "mouse" && e.button !== 0) return;
-      down = true; dragging = false;
-      sx = lastX = e.clientX; sy = e.clientY; lastT = performance.now(); vx = 0; pid = e.pointerId;
-      dragPause = true;
-    });
-    addEventListener("pointermove", (e) => {
-      if (!down || e.pointerId !== pid) return;
-      const dx = e.clientX - sx, dy = e.clientY - sy;
-      if (!dragging) {
-        if (Math.abs(dx) < 6 || Math.abs(dx) < Math.abs(dy)) return;       // belum cukup jauh, atau gerakannya lebih ke atas-bawah
-        dragging = true;
-        pitch = cards[cur].offsetWidth * GAP;
-        achGrid.classList.add("dragging");
-        try { achGrid.setPointerCapture(pid); } catch (err) { /* tidak apa-apa */ }
-      }
-      const now = performance.now();
-      vx = (e.clientX - lastX) / Math.max(1, now - lastT);                 // kecepatan (piksel per milidetik) untuk lemparan cepat
-      lastX = e.clientX; lastT = now;
-      applyDrag(Math.max(-pitch * 1.6, Math.min(pitch * 1.6, dx)));
-    });
-    const release = (e) => {
-      if (!down || e.pointerId !== pid) return;
-      down = false; dragPause = false;
-      try { achGrid.releasePointerCapture(pid); } catch (err) { /* tidak apa-apa */ }
-      if (!dragging) return;
-      dragging = false;
-      suppressClick = true; setTimeout(() => { suppressClick = false; }, 60);   // jangan anggap lepasan seretan sebagai klik
-      let steps = e.type === "pointercancel" ? 0 : Math.round(-curDx / pitch);
-      if (!steps && e.type === "pointerup") {
-        if (Math.abs(curDx) > pitch * 0.18) steps = curDx < 0 ? 1 : -1;     // geser agak jauh = pindah satu kartu
-        else if (Math.abs(vx) > 0.45) steps = vx < 0 ? 1 : -1;              // lemparan cepat walau pendek
-      }
-      steps = Math.max(-2, Math.min(2, steps));
-      settle(steps, curDx);
-      restart();
-    };
-    addEventListener("pointerup", release);
-    addEventListener("pointercancel", release);
-
-    // jeda otomatis saat kursor di atas carousel atau ada elemen yang difokuskan
-    achGrid.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") hoverPause = true; });
-    achGrid.addEventListener("pointerleave", () => { hoverPause = false; });
-    achGrid.addEventListener("focusin", () => { hoverPause = true; });
-    achGrid.addEventListener("focusout", () => { hoverPause = false; });
-    if ("IntersectionObserver" in window) new IntersectionObserver((en) => { inView = en[0].isIntersecting; }, { threshold: 0.2 }).observe(achGrid);
+/* ===================== TEKS RANSOM ===================== */
+// [nama font, skala ukuran, boleh huruf kecil]
+const RANSOM_FONTS = [["Anton", 1, false], ["Abril Fatface", 1, true], ["Playfair Display", 1, true], ["Rubik Mono One", .8, false], ["Permanent Marker", 1, true], ["Special Elite", 1, true], ["Bungee", .88, false], ["Anton", 1, false]];
+const RANSOM_STYLES = ["k", "w", "r", "k", "w", "n", "k", "w"];
+function buildRansom(node, text) {
+  const rnd = mulberry(hash(text));
+  if (!node.getAttribute("aria-label") && !node.hasAttribute("aria-hidden")) node.setAttribute("aria-label", text);
+  node.textContent = "";
+  let i = 0, prev = "";
+  for (const ch of text) {
+    if (ch === " ") { node.append(el("span", "rs")); continue; }
+    let st; do { st = RANSOM_STYLES[Math.floor(rnd() * RANSOM_STYLES.length)]; } while (st === prev && rnd() < .75);
+    prev = st;
+    const [ff, sc, lc] = RANSOM_FONTS[Math.floor(rnd() * RANSOM_FONTS.length)];
+    const s = el("span", "rl " + st);
+    s.setAttribute("aria-hidden", "true");
+    s.textContent = lc && rnd() < .22 ? ch.toLowerCase() : ch;
+    s.style.setProperty("--ff", `"${ff}", Impact, sans-serif`);
+    s.style.setProperty("--r", (rnd() * 9 - 4.5).toFixed(1) + "deg");
+    s.style.setProperty("--y", (rnd() * .16 - .08).toFixed(2) + "em");
+    s.style.setProperty("--d", String(i * 45));
+    s.style.fontSize = (sc * (.92 + rnd() * .22)).toFixed(2) + "em";
+    node.append(s);
+    i++;
   }
-  achGrid.classList.add("no-anim");                 // susunan awal tanpa animasi
-  layout(0);
-  requestAnimationFrame(() => requestAnimationFrame(() => achGrid.classList.remove("no-anim")));
-  restart();
-
-  lightbox.addEventListener("click", (e) => { if (e.target !== lbImg) closeLightbox(); });
-  addEventListener("keydown", (e) => { if (e.key === "Escape" && !lightbox.hidden) closeLightbox(); });
+  node.style.setProperty("--n", String(i));
 }
+$$("[data-ransom]").forEach((n) => buildRansom(n, n.dataset.ransom));
+$(".pl-center .ransom")?.classList.add("in");
 
-// ===== LOADING AWAL: skeleton shimmer sampai halaman siap =====
-const preloader = document.getElementById("preloader");
-const MIN_SHOW = 1200;   // skeleton tampil minimal segini (milidetik)
-const MAX_WAIT = 5000;   // tapi jangan menunggu lebih lama dari ini
-const pageLoaded = new Promise((r) => (document.readyState === "complete" ? r() : addEventListener("load", r, { once: true })));
-const fontsReady = document.fonts ? document.fonts.ready : Promise.resolve();
-const minTime = new Promise((r) => setTimeout(r, MIN_SHOW));
-Promise.race([Promise.all([pageLoaded, fontsReady, minTime]), new Promise((r) => setTimeout(r, MAX_WAIT))]).then(() => {
-  if (!preloader) return;
-  preloader.classList.add("done");
-  setTimeout(() => preloader.remove(), 700);
-});
-
-// ===== EDUCATION dan EXPERIENCE: tampil 2 item di atas, sisanya bisa di-scroll =====
-document.querySelectorAll(".path-scroll").forEach((box) => {
-  const items = box.querySelectorAll("li");
-  const update = () => {                           // fade muncul hanya kalau masih ada isi yang tersembunyi
-    const more = box.scrollHeight - box.clientHeight > 2;
-    box.classList.toggle("fade-bottom", more && box.scrollTop + box.clientHeight < box.scrollHeight - 2);
-    box.classList.toggle("fade-top", more && box.scrollTop > 2);
-  };
-  const fit = () => {                              // tinggi kotak = 2 item + sedikit intipan item ke-3
-    if (items.length > 2) {
-      const h = items[1].getBoundingClientRect().bottom + box.scrollTop - box.getBoundingClientRect().top + 64;
-      box.style.maxHeight = Math.round(h) + "px";
-    }
-    update();
-  };
-  box.addEventListener("scroll", update, { passive: true });
-  addEventListener("resize", fit);
-  addEventListener("load", fit);
-  if (document.fonts) document.fonts.ready.then(fit);
-  fit();
-});
-
-
-// ===== PORTFOLIO SHOWCASE: pill Projects / Certificates / Tech Stack =====
-const tabsBox = document.getElementById("tabs");
-const tabPanels = document.getElementById("tab-panels");
-if (tabsBox && tabPanels) {
-  const tabs = [...tabsBox.querySelectorAll('[role="tab"]')];
-  const glider = tabsBox.querySelector(".tab-glider");
-  const panelOf = (t) => document.getElementById(t.getAttribute("aria-controls"));
-  let current = tabs.find((t) => t.classList.contains("on")) || tabs[0];
-  let settle = null;
-
-  const moveGlider = () => {                       // pil biru bergeser ke tab yang aktif
-    glider.style.width = current.offsetWidth + "px";
-    glider.style.transform = `translateX(${current.offsetLeft}px)`;
-  };
-  const selectTab = (tab, focus) => {
-    if (!tab) return;
-    if (tab === current) { if (focus) tab.focus(); return; }
-    tabPanels.style.height = tabPanels.offsetHeight + "px";   // kunci tinggi lama, lalu animasikan ke tinggi panel baru
-    tabs.forEach((t) => {
-      const on = t === tab;
-      t.classList.toggle("on", on);
-      t.setAttribute("aria-selected", String(on));
-      t.tabIndex = on ? 0 : -1;
-      panelOf(t).classList.toggle("on", on);
-    });
-    current = tab;
-    moveGlider();
-    const to = panelOf(tab).offsetHeight;
-    requestAnimationFrame(() => { tabPanels.style.height = to + "px"; });
-    clearTimeout(settle);
-    settle = setTimeout(() => { tabPanels.style.height = ""; }, 520);
-    if (focus) tab.focus();
-  };
-
-  tabs.forEach((t, i) => {
-    t.addEventListener("click", () => selectTab(t));
-    t.addEventListener("keydown", (e) => {          // panah kiri/kanan berpindah tab
-      if (e.key === "ArrowRight") { e.preventDefault(); selectTab(tabs[(i + 1) % tabs.length], true); }
-      else if (e.key === "ArrowLeft") { e.preventDefault(); selectTab(tabs[(i - 1 + tabs.length) % tabs.length], true); }
-    });
-  });
-  document.querySelectorAll("[data-open-tab]").forEach((a) =>   // contoh: tombol "View projects" di hero
-    a.addEventListener("click", () => selectTab(document.getElementById("tab-" + a.dataset.openTab))));
-  addEventListener("resize", moveGlider);
-  addEventListener("load", moveGlider);
-  if (document.fonts) document.fonts.ready.then(moveGlider);
-  moveGlider();
+/* ===================== SUARA (WebAudio, tanpa file) ===================== */
+let ac = null, sfxOn = store.get("jw-sfx") !== "0";
+const audio = () => {
+  if (!sfxOn) return null;
+  if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; } }
+  if (ac.state === "suspended") ac.resume().catch(() => { });
+  return ac;
+};
+function tone(f, d, type = "square", vol = .04, slide = 0, delay = 0) {
+  const a = audio(); if (!a) return;
+  const t = a.currentTime + delay, o = a.createOscillator(), g = a.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t);
+  if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, f + slide), t + d);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+  o.connect(g).connect(a.destination); o.start(t); o.stop(t + d + .02);
 }
+function noise(d, vol = .05, delay = 0, hp = 1200) {
+  const a = audio(); if (!a) return;
+  const n = Math.floor(a.sampleRate * d), buf = a.createBuffer(1, n, a.sampleRate), data = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / n);
+  const s = a.createBufferSource(), g = a.createGain(), f = a.createBiquadFilter();
+  f.type = "highpass"; f.frequency.value = hp; s.buffer = buf; g.gain.value = vol;
+  s.connect(f).connect(g).connect(a.destination); s.start(a.currentTime + delay);
+}
+// SFX asli (assets/sfx). Mau tukar suara? Cukup ganti nama file di SAMPLE_FILES,
+// atau ubah "pakai suara apa" di objek sfx di bawahnya. Kalau file gagal dimuat, otomatis pakai suara sintetis.
+const SAMPLE_FILES = { hover: "assets/sfx/hover.wav", tick: "assets/sfx/tick.wav", confirm: "assets/sfx/confirm.wav", whoosh: "assets/sfx/whoosh.wav" };
+const samples = {}; let samplesLoading = false;
+function loadSamples(a) {
+  if (samplesLoading) return; samplesLoading = true;
+  Object.entries(SAMPLE_FILES).forEach(([k, u]) => fetch(u).then((r) => r.arrayBuffer()).then((b) => a.decodeAudioData(b)).then((buf) => { samples[k] = buf; }).catch(() => { }));
+}
+let lastPlay = {};
+function play(name, vol = 1, rate = 1, minGap = 0) {
+  const a = audio(); if (!a) return true;                 // suara mati: anggap sudah "diputar"
+  loadSamples(a);
+  const buf = samples[name]; if (!buf) return false;      // belum siap: pakai suara sintetis
+  const now = performance.now(); if (now - (lastPlay[name] || 0) < minGap) return true; lastPlay[name] = now;
+  const src = a.createBufferSource(), g = a.createGain();
+  src.buffer = buf; src.playbackRate.value = rate; g.gain.value = vol;
+  src.connect(g).connect(a.destination); src.start(); return true;
+}
+const jitter = () => .96 + Math.random() * .08;
+const sfx = {
+  hover: () => play("hover", 1.9, jitter(), 70) || (tone(1040, .05, "square", .018), tone(1560, .05, "square", .012, 0, .03)),
+  click: () => play("confirm", 1.6, 1, 120) || (tone(260, .12, "sawtooth", .05, -140), noise(.07, .035)),
+  tab: () => play("tick", 2.2, jitter(), 80) || (tone(520, .07, "square", .035), tone(780, .09, "square", .035, 0, .06)),
+  open: () => play("confirm", 1.8, 1.05, 120) || [523, 659, 784, 1047].forEach((f, i) => tone(f, .12, "square", .03, 0, i * .05)),
+  close: () => play("tick", 2, .85, 80) || tone(600, .1, "square", .03, -300),
+  page: () => play("whoosh", 2.2, 1, 200) || (noise(.35, .07, 0, 600), tone(180, .35, "sawtooth", .03, 320)),
+  slam: () => { if (!play("whoosh", 2.6, .7, 200)) noise(.35, .09, 0, 300); tone(110, .3, "sine", .12, -70); },
+  slam2: () => { play("tick", 2.4, .7, 0); tone(80, .28, "sine", .14, -40); noise(.1, .05, 0, 300); },
+  thud: () => { tone(90, .4, "sine", .17, -45); noise(.14, .06, 0, 250); },
+  step: (i) => play("tick", 1.5, 1 + i * .08, 0) || tone(700 + i * 90, .05, "square", .02),
+  ok: () => play("confirm", 2, 1.15, 200) || [659, 784, 988, 1319].forEach((f, i) => tone(f, .14, "square", .035, 0, i * .07))
+};
+const sfxBtn = $("#sfx-btn");
+const syncSfx = () => sfxBtn.setAttribute("aria-pressed", sfxOn ? "true" : "false");
+syncSfx();
+sfxBtn.addEventListener("click", () => { sfxOn = !sfxOn; store.set("jw-sfx", sfxOn ? "1" : "0"); syncSfx(); if (sfxOn) sfx.tab(); });
 
-// ===== BACKGROUND GRID: garis di dekat kursor menyala =====
-const gridGlow = document.getElementById("grid-glow");
-if (gridGlow && matchMedia("(hover: hover)").matches && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-  const HALF = 240;                                 // setengah ukuran kotak cahaya (harus sama dengan CSS)
-  let gx = 0, gy = 0, queued = false;
-  const paint = () => {
-    queued = false;
-    gridGlow.style.transform = `translate3d(${gx - HALF}px, ${gy - HALF}px, 0)`;
-    gridGlow.style.backgroundPosition = `${HALF - gx}px ${HALF - gy}px`;   // pola garis tetap sejajar dengan grid di latar
-  };
+/* ===================== PARTIKEL + KURSOR ===================== */
+const fx = $("#fx"), fctx = fx.getContext("2d");
+let parts = [], fxRun = false, dpr = 1;
+function sizeFx() { dpr = Math.min(devicePixelRatio || 1, 1.25); fx.width = innerWidth * dpr; fx.height = innerHeight * dpr; }
+sizeFx(); addEventListener("resize", sizeFx);
+function starPath(c, x, y, r) { c.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * .45 : r; c.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } c.closePath(); }
+function emit(x, y, n, o = {}) {
+  if (reduce || parts.length > 90) return;
+  for (let i = 0; i < n; i++) {
+    const a = o.angle != null ? o.angle + (Math.random() - .5) * 1.2 : Math.random() * Math.PI * 2, sp = (o.speed || 5) * (.4 + Math.random());
+    parts.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - (o.lift || 0), r: (o.size || 9) * (.5 + Math.random()), rot: Math.random() * 6, vr: (Math.random() - .5) * .4, life: 1, decay: o.decay || .022 + Math.random() * .02, kind: Math.random() < .72 ? "shard" : "dot", col: ["#e5001c", "#fff", "#e5001c", "#000"][Math.floor(Math.random() * 4)], g: o.g == null ? .22 : o.g });
+  }
+  if (!fxRun) { fxRun = true; requestAnimationFrame(tick); }
+}
+function tick() {
+  fctx.setTransform(dpr, 0, 0, dpr, 0, 0); fctx.clearRect(0, 0, innerWidth, innerHeight);
+  parts = parts.filter((p) => p.life > 0);
+  for (const p of parts) {
+    p.x += p.vx; p.y += p.vy; p.vy += p.g; p.vx *= .985; p.rot += p.vr; p.life -= p.decay;
+    fctx.save(); fctx.translate(p.x, p.y); fctx.rotate(p.rot); fctx.globalAlpha = Math.max(0, Math.min(1, p.life * 1.6));
+    fctx.fillStyle = p.col; fctx.strokeStyle = p.col === "#fff" ? "#000" : "#fff"; fctx.lineWidth = 2;
+    if (p.kind === "dot") { fctx.beginPath(); fctx.arc(0, 0, p.r * .5, 0, 6.3); fctx.fill(); fctx.stroke(); }
+    else { fctx.beginPath(); fctx.moveTo(-p.r, -p.r * .3); fctx.lineTo(p.r, 0); fctx.lineTo(-p.r * .2, p.r * .8); fctx.closePath(); fctx.fill(); }
+    fctx.restore();
+  }
+  if (parts.length) requestAnimationFrame(tick); else { fxRun = false; fctx.clearRect(0, 0, innerWidth, innerHeight); }
+}
+const burst = (x, y, n = 14, o) => emit(x, y, n, Object.assign({ speed: 7, lift: 2 }, o));
+
+const cursor = $("#cursor");
+if (fine && !reduce) {
+  document.body.classList.add("has-cursor");
   addEventListener("pointermove", (e) => {
     if (e.pointerType !== "mouse") return;
-    gx = Math.round(e.clientX); gy = Math.round(e.clientY);
-    gridGlow.classList.add("on");
-    if (!queued) { queued = true; requestAnimationFrame(paint); }
+    cursor.classList.add("show"); cursor.style.transform = `translate3d(${e.clientX - 3}px,${e.clientY - 2}px,0)`;
+    cursor.classList.toggle("hot", !!e.target.closest("a, button, [data-open], .pcard, input, textarea, label"));
   }, { passive: true });
-  document.documentElement.addEventListener("pointerleave", () => gridGlow.classList.remove("on"));
+  addEventListener("pointerdown", (e) => { cursor.classList.add("down"); burst(e.clientX, e.clientY, 10, { speed: 6, size: 8 }); });
+  addEventListener("pointerup", () => cursor.classList.remove("down"));
 }
+// suara klik dan hover untuk semua elemen interaktif
+document.addEventListener("click", (e) => { const t = e.target.closest("a, button, .pcard"); if (!t || t.closest(".tab, .filter, [data-go], .m-nav, .m-close, .lb-close, .m-strip, .card, .cert, .sfx-btn, #copy-mail")) return; sfx.click(); });
+document.addEventListener("pointerover", (e) => {
+  if (e.pointerType !== "mouse") return;
+  const t = e.target.closest(".p5menu a, .nav a, .tab, .filter, .card, .cert, .tech, .btn, .social a");
+  if (t && !t.contains(e.relatedTarget)) sfx.hover();
+});
 
-// ===== HERO: efek cairan (liquid) di portrait =====
-// Kursor (atau jari di HP) yang menyentuh foto meninggalkan jejak cairan, dan di dalam cairan itu muncul gambar kedua.
-// Gambar kedua: taruh PNG transparan di assets/portrait-2.png (ukuran sama dengan portrait.png).
-// Kalau file itu belum ada, versi pixel art dibuat otomatis dari portrait.png.
-const fxWrap = document.getElementById("portrait-wrap");
-const fxCanvas = document.getElementById("portrait-fx");
-if (fxWrap && fxCanvas && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-  const baseImg = fxWrap.querySelector(".portrait");
-  const ctx = fxCanvas.getContext("2d");
-  const mask = document.createElement("canvas");
-  const mctx = mask.getContext("2d", { willReadFrequently: true });
-  const MS = 0.5;                                   // mask dibuat setengah ukuran supaya ringan
-  const LIFE = 1000;                                // lama satu tetes menyusut (milidetik). Makin besar, makin lama cairannya bertahan
-  const sprite = document.createElement("canvas");  // bulatan lembut yang dipakai ulang untuk semua tetes
-  sprite.width = sprite.height = 128;
-  {
-    const g = sprite.getContext("2d");
-    const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
-    gr.addColorStop(0, "rgba(255,255,255,1)");
-    gr.addColorStop(0.55, "rgba(255,255,255,.5)");
-    gr.addColorStop(1, "rgba(255,255,255,0)");
-    g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
-  }
-  const cut = new Uint8ClampedArray(256);           // tepi lembut diubah jadi tepi cairan yang tegas (tetes yang berdekatan menyatu)
-  for (let a = 0; a < 256; a++) cut[a] = Math.max(0, Math.min(1, (a / 255 - 0.46) / 0.1)) * 255;
+/* ===================== TRANSISI HALAMAN (gaya menu Persona 5) =====================
+   1. menu lain terbang keluar, item yang ditekan menyala merah, halaman lama "menghantam"
+   2. tiga lapis kertas robek (putih, merah, hitam) menyapu diagonal dari kiri
+   3. nama tujuan ("PROJECTS", "ABOUT", ...) menghantam di tengah layar
+   4. isi halaman diganti, kertas keluar ke kanan, halaman baru mendarat dengan pop */
+const shutter = $("#shutter");
+let busy = false;
 
-  let alt = null, altPixel = false, W = 0, H = 0, R = 80, running = false, last = 0, demo = null;
-  const pts = [];                                   // jejak tetes: { x, y, r, age, ph }
-  const head = { x: 0, y: 0, tx: 0, ty: 0, lx: 0, ly: 0, r: 0, on: false };
-
-  // --- versi pixel art otomatis (dipakai kalau assets/portrait-2.png belum ada) ---
-  const pixelArt = (img) => {
-    const w = 96, h = Math.max(1, Math.round(w * img.naturalHeight / img.naturalWidth));
-    const c = document.createElement("canvas");
-    c.width = w; c.height = h;
-    const x = c.getContext("2d", { willReadFrequently: true });
-    x.drawImage(img, 0, 0, w, h);
-    const id = x.getImageData(0, 0, w, h), d = id.data;
-    const lum = new Float32Array(w * h), hist = new Uint32Array(256);
-    let n = 0;
-    for (let p = 0; p < w * h; p++) {
-      const i = p * 4, v = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-      lum[p] = v;
-      if (d[i + 3] > 128) { hist[v | 0]++; n++; }
+/* Kertas transisi digambar SEKALI ke gambar (bintang + halftone + tepi robek tetap ada),
+   lalu saat transisi cuma digeser. Jauh lebih ringan daripada clip-path + gradient yang digambar ulang. */
+const STAR_TILE = ["M40 6l9 21 23 2-17 15 5 22-20-12-20 12 5-22-17-15 23-2z", "M40 16l6 14 15 1-11 10 3 15-13-8-13 8 3-15-11-10 15-1z", "M120 86l9 21 23 2-17 15 5 22-20-12-20 12 5-22-17-15 23-2z", "M120 96l6 14 15 1-11 10 3 15-13-8-13 8 3-15-11-10 15-1z"].map((d) => new Path2D(d));
+let bakeUrls = [], bakeTimer = 0;
+function bakeShutter() {
+  const layers = $$(".wp", shutter); if (layers.length !== 3) return;
+  const cw = innerWidth * 1.5, ch = innerHeight * 1.24, sc = Math.min(1, 1500 / cw), w = Math.ceil(cw * sc), h = Math.ceil(ch * sc);
+  const kinds = ["w", "r", "k"];
+  kinds.forEach((kind, li) => {
+    const c = document.createElement("canvas"); c.width = w; c.height = h;
+    const g = c.getContext("2d"); g.scale(sc, sc);
+    // bentuk dengan tepi robek (sama dengan clip-path lama)
+    const e = cw * .034; g.beginPath();
+    for (let k = 0; k <= 25; k++) g.lineTo(k % 2 ? e : 0, ch * k * .04);
+    g.lineTo(cw, ch);
+    for (let k = 24; k >= 0; k--) g.lineTo(k % 2 ? cw : cw - e, ch * k * .04);
+    g.closePath(); g.save(); g.clip();
+    if (kind === "w") { g.fillStyle = "#fff"; g.fillRect(0, 0, cw, ch); }
+    else if (kind === "r") {
+      g.fillStyle = "#e5001c"; g.fillRect(0, 0, cw, ch); g.fillStyle = "rgba(0,0,0,.38)";
+      g.beginPath(); for (let y = 7.5; y < ch + 15; y += 15) for (let x = 7.5; x < cw + 15; x += 15) { g.moveTo(x + 2.5, y); g.arc(x, y, 2.5, 0, 6.2832); } g.fill();
+    } else {
+      g.fillStyle = "#000"; g.fillRect(0, 0, cw, ch); g.strokeStyle = "#252529"; g.lineWidth = 3;
+      for (let ty = 0; ty < ch; ty += 160) for (let tx = 0; tx < cw; tx += 160) { g.save(); g.translate(tx, ty); STAR_TILE.forEach((p) => g.stroke(p)); g.restore(); }
     }
-    let lo = 0, hi = 255, acc = 0;                  // rentangkan kontras supaya foto gelap tetap punya 4 warna
-    for (let v = 0; v < 256; v++) { acc += hist[v]; if (acc >= n * 0.03) { lo = v; break; } }
-    acc = 0;
-    for (let v = 255; v >= 0; v--) { acc += hist[v]; if (acc >= n * 0.03) { hi = v; break; } }
-    if (hi - lo < 16) hi = lo + 16;
-    const pal = [[8, 16, 52], [44, 96, 240], [34, 199, 230], [255, 255, 255]];   // navy, biru, cyan, putih (warna web ini)
-    const bayer = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
-    for (let y = 0; y < h; y++) for (let xx = 0; xx < w; xx++) {
-      const p = y * w + xx, i = p * 4;
-      if (d[i + 3] < 128) { d[i + 3] = 0; continue; }
-      const t = Math.pow(Math.max(0, Math.min(1, (lum[p] - lo) / (hi - lo))), 0.62);   // angkat nada tengah supaya foto gelap tetap terbaca
-      const lvl = Math.max(0, Math.min(3, Math.floor((t + (bayer[(y & 3) * 4 + (xx & 3)] / 16 - 0.5) * 0.28) * 4)));
-      d[i] = pal[lvl][0]; d[i + 1] = pal[lvl][1]; d[i + 2] = pal[lvl][2]; d[i + 3] = 255;
-    }
-    x.putImageData(id, 0, 0);
-    return c;
-  };
-  const probe = new Image();
-  probe.onload = () => { alt = probe; altPixel = false; if (head.on) kick(); };
-  probe.onerror = () => {
-    const make = () => { try { alt = pixelArt(baseImg); altPixel = true; if (head.on) kick(); } catch (err) { alt = null; } };
-    if (baseImg.complete && baseImg.naturalWidth) make(); else baseImg.addEventListener("load", make, { once: true });
-  };
-  probe.src = "assets/portrait-2.png";
-
-  const resize = () => {
-    const w = fxWrap.offsetWidth, h = fxWrap.offsetHeight;
-    if (!w || !h) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    W = w; H = h; R = w * 0.19;
-    fxCanvas.width = Math.round(w * dpr); fxCanvas.height = Math.round(h * dpr);
-    mask.width = Math.max(8, Math.round(w * MS)); mask.height = Math.max(8, Math.round(h * MS));
-  };
-  new ResizeObserver(resize).observe(fxWrap);
-  resize();
-
-  const loop = (now) => {
-    const dt = Math.min(50, now - last || 16);
-    last = now;
-
-    if (demo) {                                     // sapuan pembuka satu kali, supaya pengunjung tahu fotonya bisa disentuh
-      const t = (now - demo.t0) / 1900;
-      if (t >= 1) { demo = null; head.on = false; }
-      else {
-        head.tx = W * (0.22 + 0.56 * t);
-        head.ty = H * (0.30 + 0.18 * t + 0.2 * Math.sin(t * Math.PI * 1.6));
-        if (!head.on) { head.on = true; head.x = head.lx = head.tx; head.y = head.ly = head.ty; }
-      }
-    }
-
-    if (head.on) {
-      head.x += (head.tx - head.x) * 0.32;
-      head.y += (head.ty - head.y) * 0.32;
-      head.r += (R * 0.9 - head.r) * 0.2;
-      const step = R * 0.14, dist = Math.hypot(head.x - head.lx, head.y - head.ly);
-      if (dist > step) {                            // tiap beberapa piksel, tinggalkan satu tetes
-        const n = Math.min(12, Math.floor(dist / step));
-        for (let k = 1; k <= n; k++) {
-          const f = k / n;
-          pts.push({ x: head.lx + (head.x - head.lx) * f, y: head.ly + (head.y - head.ly) * f, r: R * 0.7, age: 0, ph: Math.random() * 6.28 });
-        }
-        head.lx = head.x; head.ly = head.y;
-        if (pts.length > 160) pts.splice(0, pts.length - 160);
-      }
-    } else head.r *= 0.88;
-
-    for (let i = pts.length - 1; i >= 0; i--) {
-      pts[i].age += dt / LIFE;
-      if (pts[i].age >= 1) pts.splice(i, 1);
-    }
-
-    if (alt && (pts.length || head.r > 1)) {
-      mctx.globalCompositeOperation = "source-over";
-      mctx.clearRect(0, 0, mask.width, mask.height);
-      mctx.globalCompositeOperation = "lighter";    // tetes dijumlahkan, jadi yang berdekatan menyatu seperti cairan
-      for (const p of pts) {
-        const rr = p.r * Math.pow(1 - p.age, 0.8) * (1 + 0.1 * Math.sin(now / 180 + p.ph)) * MS;
-        if (rr < 0.6) continue;
-        mctx.drawImage(sprite, p.x * MS - rr, p.y * MS - rr, rr * 2, rr * 2);
-      }
-      if (head.r > 1) { const rr = head.r * MS; mctx.drawImage(sprite, head.x * MS - rr, head.y * MS - rr, rr * 2, rr * 2); }
-      mctx.globalCompositeOperation = "source-over";
-      const id = mctx.getImageData(0, 0, mask.width, mask.height), d = id.data;
-      for (let i = 3; i < d.length; i += 4) d[i] = cut[d[i]];
-      mctx.putImageData(id, 0, 0);
-
-      ctx.globalCompositeOperation = "source-over";
-      ctx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
-      ctx.imageSmoothingEnabled = true;
-      ctx.drawImage(mask, 0, 0, fxCanvas.width, fxCanvas.height);
-      ctx.globalCompositeOperation = "source-in";   // gambar kedua hanya terlihat di dalam cairan
-      ctx.imageSmoothingEnabled = !altPixel;
-      ctx.drawImage(alt, 0, 0, fxCanvas.width, fxCanvas.height);
-      ctx.globalCompositeOperation = "source-over";
-    }
-
-    if (head.on || pts.length || head.r > 1 || demo) requestAnimationFrame(loop);
-    else { running = false; ctx.clearRect(0, 0, fxCanvas.width, fxCanvas.height); }
-  };
-  function kick() {
-    if (running || !alt) return;
-    running = true; last = 0;
-    requestAnimationFrame(loop);
-  }
-
-  const toLocal = (e) => {                          // posisi kursor di dalam foto (tetap benar walau foto sedang beranimasi)
-    const r = fxWrap.getBoundingClientRect();
-    return [(e.clientX - r.left) * (W / (r.width || 1)), (e.clientY - r.top) * (H / (r.height || 1))];
-  };
-  const enter = (e) => {
-    demo = null;
-    const [x, y] = toLocal(e);
-    head.x = head.tx = head.lx = x; head.y = head.ty = head.ly = y;
-    head.on = true;
-    kick();
-  };
-  const move = (e) => {
-    if (!head.on) { enter(e); return; }
-    [head.tx, head.ty] = toLocal(e);
-  };
-  const leave = () => { head.on = false; };
-  const burst = () => {                             // klik atau ketuk: cipratan
-    for (let k = 0; k < 7; k++) {
-      const a = (k / 7) * 6.283;
-      pts.push({ x: head.x + Math.cos(a) * R * 0.45, y: head.y + Math.sin(a) * R * 0.45, r: R * 0.85, age: 0, ph: Math.random() * 6.28 });
-    }
-    kick();
-  };
-  fxWrap.addEventListener("pointerenter", enter);
-  fxWrap.addEventListener("pointermove", move);
-  fxWrap.addEventListener("pointerleave", leave);
-  fxWrap.addEventListener("pointerdown", (e) => { enter(e); burst(); });
-  fxWrap.addEventListener("pointerup", (e) => { if (e.pointerType !== "mouse") leave(); });
-  fxWrap.addEventListener("pointercancel", leave);
-
-  let tries = 0;                                    // sapuan pembuka: tunggu gambar kedua siap dan hero masih terlihat
-  const tryDemo = () => {
-    if (head.on || demo) return;
-    if (scrollY > innerHeight * 0.4) return;
-    if (!alt || !W) { if (++tries < 8) setTimeout(tryDemo, 600); return; }
-    demo = { t0: performance.now() };
-    kick();
-  };
-  setTimeout(tryDemo, 2600);
+    g.restore();
+    c.toBlob((blob) => {
+      if (!blob) return; const u = URL.createObjectURL(blob), old = bakeUrls[li]; bakeUrls[li] = u;
+      layers[li].style.clipPath = "none"; layers[li].style.background = `url(${u}) 0 0 / 100% 100% no-repeat`;
+      if (old) setTimeout(() => URL.revokeObjectURL(old), 3000);
+    });
+  });
 }
-
-// ===== SUASANA LATAR: cahaya bergeser saat scroll + partikel debu cahaya + garis progress di rail kiri =====
-{
-  const root = document.documentElement;
-  let pq = false;
-  const setP = () => { pq = false; const m = root.scrollHeight - innerHeight; root.style.setProperty("--p", m > 0 ? Math.min(1, scrollY / m).toFixed(4) : "0"); };
-  addEventListener("scroll", () => { if (!pq) { pq = true; requestAnimationFrame(setP); } }, { passive: true });
-  addEventListener("resize", setP);
-  setP();
-
-  const amb = document.getElementById("ambient");
-  if (amb && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    const COUNT = matchMedia("(max-width: 760px)").matches ? 8 : 18;   // jumlah partikel. Mau lebih ramai atau sepi? Ubah angka ini
-    const cols = ["#22c7e6", "#3b6cff", "#8fa8ff", "#ffffff"];
-    const rnd = (a, b) => a + Math.random() * (b - a);
-    for (let k = 0; k < COUNT; k++) {
-      const d = document.createElement("i");
-      d.className = "dust";
-      const left = Math.random() < 0.5;                          // muncul di sisi kiri atau kanan, bukan di tengah konten
-      d.style.setProperty("--x", (left ? rnd(1, 22) : rnd(78, 99)).toFixed(1) + "vw");
-      d.style.setProperty("--dx", rnd(-4, 4).toFixed(1) + "vw");
-      d.style.setProperty("--s", rnd(2, 4.5).toFixed(1) + "px");
-      d.style.setProperty("--t", rnd(16, 32).toFixed(1) + "s");
-      d.style.setProperty("--dl", (-rnd(0, 30)).toFixed(1) + "s");
-      d.style.setProperty("--o", rnd(.25, .65).toFixed(2));
-      d.style.setProperty("--c", cols[Math.floor(Math.random() * cols.length)]);
-      amb.appendChild(d);
+if (!reduce) {
+  if (window.requestIdleCallback) requestIdleCallback(bakeShutter, { timeout: 1500 }); else setTimeout(bakeShutter, 300);
+  addEventListener("resize", () => { clearTimeout(bakeTimer); bakeTimer = setTimeout(bakeShutter, 400); });
+  // muat font huruf gunting lebih awal supaya tidak tersendat saat kata tujuan muncul
+  if (document.fonts && document.fonts.load) RANSOM_FONTS.forEach(([ff]) => document.fonts.load(`40px "${ff}"`, "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz").catch(() => {}));
+}
+const POP = "cubic-bezier(.2,.9,.2,1.15)";
+const WORDS = { home: "MENU", about: "ABOUT", portfolio: "PORTFOLIO", contact: "CONTACT", projects: "PROJECTS", certificates: "CERTIFICATES", stack: "TECH STACK" };
+async function transition(mid, opts = {}) {
+  if (reduce) { mid(); return; }
+  if (busy) return; busy = true;
+  const [pw, pr, pk] = $$(".wp", shutter), layers = [pw, pr, pk], word = $("#sh-word");
+  const leaving = $(".section.open") || hero, kept = [];
+  const sk = (x) => `translateX(${x}%) skewX(-20deg)`;
+  try {
+    const lbl = opts.label || "MENU"; buildRansom(word, lbl); word.style.setProperty("--fs", `min(9.5rem, ${(86 / (lbl.length * 1.02)).toFixed(1)}vw)`); word.classList.remove("in"); void word.offsetWidth;
+    shutter.classList.add("run"); sfx.page();
+    // 1. menu terbang keluar + halaman lama menghantam
+    if (opts.menu) {
+      const items = $$("#p5menu li"), me = opts.menu.closest("li"), mi = items.indexOf(me);
+      opts.menu.classList.add("pressed");
+      items.forEach((li, i) => { if (li !== me) kept.push(li.animate([{ translate: "0 0", opacity: 1 }, { translate: "130% 0", opacity: 0 }], { duration: 240, delay: Math.abs(i - mi) * 30, easing: "cubic-bezier(.6,0,.9,.5)", fill: "forwards" })); });
     }
+    kept.push(leaving.animate([{ transform: "none" }, { transform: "scale(1.12) rotate(-1.6deg) skewX(3deg)" }], { duration: 300, delay: 60, easing: "cubic-bezier(.5,0,.9,.4)", fill: "forwards" }));
+    // 2. kertas robek menyapu masuk
+    const ins = layers.map((l, i) => l.animate([{ transform: sk(-112) }, { transform: sk(0) }], { duration: 250, delay: 70 + i * 55, easing: "cubic-bezier(.15,.85,.2,1)", fill: "forwards" }));
+    // 3. kata tujuan menghantam
+    word.classList.add("in");
+    const wIn = word.animate([{ opacity: 0, transform: "translate(-50%,-50%) scale(2.6) rotate(-9deg)" }, { opacity: 1, transform: "translate(-50%,-50%) scale(1) rotate(-3deg)", offset: .7 }, { opacity: 1, transform: "translate(-50%,-50%) scale(1.04) rotate(-3deg)" }], { duration: 300, delay: 250, easing: POP, fill: "forwards" });
+    await Promise.all([...ins, wIn].map((a) => a.finished));
+    sfx.slam2();
+    await wait(110);
+    // 4. ganti isi di balik kertas
+    mid();
+    kept.forEach((a) => a.cancel()); kept.length = 0;
+    $$("#p5menu a.pressed").forEach((a) => a.classList.remove("pressed"));
+    const entering = $(".section.open") || hero;
+    const outs = [pk, pr, pw].map((l, i) => l.animate([{ transform: sk(0) }, { transform: sk(112) }], { duration: 270, delay: i * 55, easing: "cubic-bezier(.7,0,.85,.3)", fill: "forwards" }));
+    outs.push(word.animate([{ opacity: 1, transform: "translate(-50%,-50%) scale(1.04) rotate(-3deg)" }, { opacity: 0, transform: "translate(-50%,-50%) scale(1.7) rotate(4deg)" }], { duration: 230, easing: "cubic-bezier(.4,0,.9,.4)", fill: "forwards" }));
+    // 5. halaman baru mendarat
+    entering.animate([{ transform: "scale(.9) skewX(-5deg) rotate(1.2deg)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 520, delay: 90, easing: POP, fill: "backwards" });
+    if (entering === hero) $$("#p5menu li").forEach((li, i) => li.animate([{ translate: "110px 0", opacity: 0 }, { translate: "0 0", opacity: 1 }], { duration: 480, delay: 240 + i * 70, easing: POP, fill: "backwards" }));
+    await Promise.all(outs.map((a) => a.finished));
+  } finally {
+    [...layers, word].forEach((n) => n.getAnimations().forEach((a) => a.cancel()));
+    kept.forEach((a) => a.cancel());
+    shutter.classList.remove("run"); busy = false;
   }
 }
+
+const views = $$("main > .section"), viewMap = Object.fromEntries(views.map((v) => [v.id, v]));
+let curView = null;
+const syncLock = () => document.body.classList.toggle("lock", !!curView || !modal.hidden || !lightbox.hidden);
+function showView(id, tab) {
+  curView = viewMap[id] ? id : null;
+  views.forEach((v) => v.classList.toggle("open", v.id === curView));
+  document.body.classList.toggle("in-view", !!curView);
+  syncLock();
+  $$(".nav nav a").forEach((a) => a.classList.toggle("on", a.dataset.go === curView));
+  if (curView) {
+    const v = viewMap[curView]; v.scrollTop = 0; nav.classList.remove("hide");
+    if (tab) setTab(tab, true);
+    $$(".reveal, .ransom", v).forEach((n) => { n.classList.remove("in"); revealIO.observe(n); });
+  }
+  progress.style.transform = "scaleX(0)";
+}
+function goTo(id, tab, push = true, src = null) {
+  const to = viewMap[id] ? id : "home";
+  if (to === (curView || "home")) { if (tab) setTab(tab); return; }
+  const lastTrigger2 = document.activeElement;
+  transition(() => {
+    closeModal(true); closeLightbox(true); showView(to, tab);
+    if (push) history.pushState({ id: to }, "", to === "home" ? location.pathname + location.search : "#" + to);
+    if (to === "home" && lastTrigger2 && lastTrigger2.closest && lastTrigger2.closest("#p5menu")) lastTrigger2.focus({ preventScroll: true });
+  }, { menu: src && src.closest("#p5menu") ? src : null, label: WORDS[tab || to] });
+}
+document.addEventListener("click", (e) => {
+  const a = e.target.closest("[data-go]");
+  if (!a) return;
+  e.preventDefault();
+  goTo(a.dataset.go, a.dataset.tab, true, a);
+});
+addEventListener("popstate", () => {
+  const id = location.hash.slice(1);
+  transition(() => { closeModal(true); closeLightbox(true); showView(viewMap[id] ? id : "home", null); });
+});
+
+/* ===================== SCROLL: progress, nav, spy, reveal ===================== */
+const progress = $(".progress i"), nav = $("#nav");
+views.forEach((v) => {
+  let last = 0, tk = false;
+  v.addEventListener("scroll", () => {
+    if (tk) return; tk = true;
+    requestAnimationFrame(() => {
+      const y = v.scrollTop, max = v.scrollHeight - v.clientHeight;
+      progress.style.transform = `scaleX(${max > 0 ? y / max : 0})`;
+      if (y > 400 && y > last + 8) nav.classList.add("hide"); else if (y < last - 8 || y < 200) nav.classList.remove("hide");
+      last = y; tk = false;
+    });
+  }, { passive: true });
+  v.append(el("p", "view-foot", "© 2026 Jati Wisnu"));
+});
+const navLinks = $$(".nav nav a");
+
+function countUp(node) {
+  const to = +node.dataset.count; if (reduce || !to) { node.textContent = to; return; }
+  const t0 = performance.now(), dur = 900;
+  const step = (t) => { const p = Math.min(1, (t - t0) / dur); node.textContent = Math.round(to * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(step); };
+  node.textContent = "0"; requestAnimationFrame(step);
+}
+const revealIO = new IntersectionObserver((list) => list.forEach((e) => {
+  if (!e.isIntersecting) return;
+  e.target.classList.add("in");
+  $$("[data-count]", e.target).forEach(countUp);
+  revealIO.unobserve(e.target);
+}), { threshold: .15, rootMargin: "0px 0px -6% 0px" });
+$$(".reveal").forEach((n) => revealIO.observe(n));
+$$(".ransom").filter((n) => !n.closest(".hero, .preloader")).forEach((n) => revealIO.observe(n));
+
+/* ===================== HERO ===================== */
+const hero = $("#home");
+function setHeroShapes() {
+  const mobile = matchMedia("(max-width: 900px)").matches, rnd = mulberry(11), N = 48, line = [];
+  const jag = (a) => (rnd() - .5) * a;
+  let white, red;
+  if (!mobile) {
+    for (let i = 0; i <= N; i++) { const t = i / N; line.push([70 - 30 * t + jag(1.7), 100 * t]); }
+    white = [[0, 0], ...line, [0, 100]];
+    red = [[0, 0], ...line.map(([x, y]) => [x - 2.6 + jag(.2), y]), [0, 100]];
+  } else {
+    for (let i = 0; i <= N; i++) { const t = i / N; line.push([100 * t, 50 - 12 * t + jag(1.4)]); }
+    white = [[0, 0], [100, 0], ...line.slice().reverse().map(([x, y]) => [x, y])];
+    red = [[0, 0], [100, 0], ...line.slice().reverse().map(([x, y]) => [x, y - 2.4 + jag(.15)])];
+  }
+  const poly = (pts) => "polygon(" + pts.map(([x, y]) => `${x.toFixed(2)}% ${y.toFixed(2)}%`).join(",") + ")";
+  $(".hb-white").style.clipPath = poly(white);
+  $(".hb-red").style.clipPath = poly(red);
+}
+setHeroShapes();
+matchMedia("(max-width: 900px)").addEventListener("change", setHeroShapes);
+
+// robekan kertas putih di atas section: dipakai bersama lewat variabel CSS
+(function () {
+  const rnd = mulberry(5), top = [], bot = [];
+  for (let x = 0; x <= 100.01; x += 1.6) top.push(`${x.toFixed(1)}% ${(8 + rnd() * 34).toFixed(0)}%`);
+  for (let x = 100; x >= -.01; x -= 1.6) bot.push(`${Math.max(0, x).toFixed(1)}% ${(58 + rnd() * 34).toFixed(0)}%`);
+  document.documentElement.style.setProperty("--tear", `polygon(${top.join(",")},${bot.join(",")})`);
+})();
+
+// menu P5: sorot item, ubah nomor dan teks Jepang di bawah
+const menuLinks = $$("#p5menu a");
+const select = (a) => {
+  menuLinks.forEach((m) => m.classList.toggle("sel", m === a));
+  $("#cmd-n").textContent = a.dataset.n; $("#cmd-sub").textContent = a.dataset.sub;
+};
+menuLinks.forEach((a) => { a.addEventListener("pointerenter", () => select(a)); a.addEventListener("focus", () => select(a)); });
+$("#p5menu").addEventListener("keydown", (e) => {
+  const i = menuLinks.indexOf(document.activeElement); if (i < 0) return;
+  if (e.key === "ArrowDown") { e.preventDefault(); menuLinks[(i + 1) % menuLinks.length].focus(); }
+  if (e.key === "ArrowUp") { e.preventDefault(); menuLinks[(i - 1 + menuLinks.length) % menuLinks.length].focus(); }
+});
+select(menuLinks[0]);
+
+// klik foto: efek "1 MORE!"
+const portrait = $("#portrait"), slamEl = $("#slam"), slamText = $("#slam span");
+const SLAMS = ["1 MORE!", "NICE!", "WOW!", "TAKE THAT!"]; let slamI = 0, slamBusy = false;
+async function slam(text) {
+  if (slamBusy) return; slamBusy = true;
+  slamText.className = "ransom in"; slamText.removeAttribute("aria-label"); slamText.setAttribute("aria-hidden", "true");
+  buildRansom(slamText, text); slamEl.classList.add("on"); sfx.slam();
+  burst(innerWidth / 2, innerHeight / 2, 28, { speed: 12, size: 14, lift: 3 });
+  document.body.classList.remove("shake"); void document.body.offsetWidth; if (!reduce) document.body.classList.add("shake");
+  if (!reduce) slamText.animate([{ transform: "rotate(-7deg) scale(3.2)", opacity: 0 }, { transform: "rotate(-7deg) scale(1)", opacity: 1, offset: .22 }, { transform: "rotate(-7deg) scale(1.04)", opacity: 1, offset: .8 }, { transform: "rotate(-7deg) scale(1.5)", opacity: 0 }], { duration: 1100, easing: "cubic-bezier(.2,.9,.2,1)" });
+  await wait(reduce ? 700 : 1100);
+  slamEl.classList.remove("on"); document.body.classList.remove("shake"); slamBusy = false;
+}
+portrait.addEventListener("click", () => { portrait.classList.toggle("bw"); slam(SLAMS[slamI++ % SLAMS.length]); });
+
+/* ===================== PRELOADER ===================== */
+const preloader = $("#preloader"), plBar = $(".pl-bar i");
+let prog = .05;
+const fake = setInterval(() => {
+  prog = Math.min(.9, prog + (Math.random() * .08)); plBar.style.setProperty("--p", prog);
+  if (sfxOn && ac && ac.state === "running") play("hover", 1, .8 + prog * .8, 120);
+}, 180);
+const pageLoaded = new Promise((r) => document.readyState === "complete" ? r() : addEventListener("load", r, { once: true }));
+const fontsReady = document.fonts ? document.fonts.ready : Promise.resolve();
+// Browser melarang suara sebelum ada klik/tombol. Kalau suara masih terkunci, tampilkan "Press any key" (seperti layar title game).
+async function audioGate() {
+  if (!sfxOn || reduce) return;
+  const a = audio(); if (!a) return; loadSamples(a);
+  if (a.state === "running") return;
+  const p = $("#pl-press"); p.classList.add("show");
+  await new Promise((res) => {
+    const done = () => { removeEventListener("pointerdown", done); removeEventListener("keydown", done); clearTimeout(t); audio(); res(); };
+    const t = setTimeout(done, 7000);
+    addEventListener("pointerdown", done); addEventListener("keydown", done);
+  });
+  p.classList.remove("show"); sfx.open();
+  await wait(260);
+}
+function introSounds() {
+  sfx.page();
+  const at = (ms, fn) => setTimeout(fn, ms);
+  at(430, sfx.thud);
+  for (let i = 0; i < 5; i++) at(700 + i * 90, () => sfx.step(i));
+  [1100, 1250, 1400].forEach((t, i) => at(t, () => play("hover", 1.8, 1.1 + i * .12, 0)));
+  at(1500, () => play("confirm", 1.2, 1.3, 0));
+}
+Promise.race([Promise.all([pageLoaded, fontsReady, wait(reduce ? 200 : 1500)]), wait(5500)]).then(async () => {
+  clearInterval(fake); plBar.style.setProperty("--p", 1); await wait(reduce ? 0 : 260);
+  await audioGate();
+  preloader.classList.add("done");
+  hero.classList.add("go"); introSounds();
+  $$(".hero .ransom").forEach((n, i) => setTimeout(() => n.classList.add("in"), 250 + i * 260));
+  setTimeout(() => $$(".hero [data-count]").forEach(countUp), 1300);
+  setTimeout(() => { if (!reduce) document.body.classList.add("shake"); setTimeout(() => document.body.classList.remove("shake"), 520); }, 700);
+  setTimeout(() => { preloader.style.display = "none"; }, 1200);
+});
+
+/* ===================== ABOUT: tumpukan foto ===================== */
+(function () {
+  const stack = $("#photo-stack"), cards = $$(".pcard", stack);
+  const cfg = [{ x: "0%", y: "0%", r: -2, s: 1 }, { x: "7%", y: "3%", r: 5, s: .97 }, { x: "-7%", y: "5%", r: -6, s: .94 }, { x: "4%", y: "8%", r: 3, s: .91 }];
+  let order = cards.map((_, i) => i), timer = null, flying = false;
+  const layout = () => order.forEach((ci, pos) => {
+    const c = cards[ci], k = cfg[pos]; c.dataset.pos = pos;
+    c.style.setProperty("--x", k.x); c.style.setProperty("--yy", k.y); c.style.setProperty("--rot", k.r + "deg"); c.style.setProperty("--s", k.s); c.style.setProperty("--z", 10 - pos);
+  });
+  const next = () => {
+    if (flying) return; flying = true;
+    const top = cards[order[0]]; top.style.setProperty("--x", "118%"); top.style.setProperty("--rot", "18deg");
+    setTimeout(() => { order.push(order.shift()); layout(); flying = false; }, 340);
+  };
+  const prev = () => { if (flying) return; order.unshift(order.pop()); layout(); };
+  layout();
+  stack.addEventListener("click", next);
+  let sx = null;
+  stack.addEventListener("pointerdown", (e) => { sx = e.clientX; });
+  stack.addEventListener("pointerup", (e) => { if (sx != null && Math.abs(e.clientX - sx) > 50) { e.clientX < sx ? next() : prev(); } sx = null; });
+  stack.addEventListener("keydown", (e) => { if (e.key === "ArrowRight") { e.preventDefault(); next(); } if (e.key === "ArrowLeft") { e.preventDefault(); prev(); } });
+  const auto = () => { clearInterval(timer); if (!reduce) timer = setInterval(next, 4200); };
+  stack.addEventListener("pointerenter", () => clearInterval(timer));
+  stack.addEventListener("pointerleave", auto);
+  new IntersectionObserver((l) => l.forEach((e) => e.isIntersecting ? auto() : clearInterval(timer))).observe(stack);
+})();
+
+// Experience: tampil 3, sisanya dibuka lewat tombol
+$("#exp-toggle").addEventListener("click", (e) => {
+  const list = $("#exp-list"), open = list.classList.toggle("open"), b = e.currentTarget;
+  b.setAttribute("aria-expanded", open); b.firstElementChild.textContent = open ? "Show less" : "Show more";
+});
+
+/* ===================== PORTFOLIO: tab, filter, kartu ===================== */
+const tabs = $$(".tab"), panels = $$(".panel");
+function setTab(name, silent) {
+  tabs.forEach((t) => { const on = t.dataset.tab === name; t.classList.toggle("on", on); t.setAttribute("aria-selected", on); t.tabIndex = on ? 0 : -1; });
+  panels.forEach((p) => {
+    const on = p.id === "panel-" + name;
+    if (on && p.hidden) { p.hidden = false; p.classList.remove("on"); void p.offsetWidth; p.classList.add("on"); }
+    else if (!on) { p.hidden = true; p.classList.remove("on"); }
+  });
+  if (!silent) sfx.tab();
+}
+tabs.forEach((t, i) => {
+  t.addEventListener("click", () => setTab(t.dataset.tab));
+  t.addEventListener("keydown", (e) => {
+    if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+    const n = tabs[(i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length]; n.focus(); setTab(n.dataset.tab);
+  });
+});
+
+const cards = $("#cards"), filters = $("#filters");
+const cats = ["All", ...new Set(projects.map((p) => p.cat))];
+let curCat = "All";
+function renderFilters() {
+  filters.innerHTML = "";
+  cats.forEach((c) => {
+    const n = c === "All" ? projects.length : projects.filter((p) => p.cat === c).length;
+    const b = el("button", "filter" + (c === curCat ? " on" : ""), `${esc(c)}<b>${n}</b>`); b.type = "button"; b.setAttribute("aria-pressed", c === curCat);
+    b.addEventListener("click", () => { curCat = c; renderFilters(); renderCards(); sfx.tab(); });
+    filters.append(b);
+  });
+}
+const rots = [-1.2, .9, -.6, 1.1];
+function renderCards() {
+  cards.innerHTML = "";
+  projects.filter((p) => curCat === "All" || p.cat === curCat).forEach((p, i) => {
+    const b = el("button", "card"); b.type = "button"; b.dataset.open = "1";
+    b.style.setProperty("--i", i); b.style.setProperty("--rot", rots[i % 4] + "deg");
+    const img = p.thumb ? `<img src="${esc(p.thumb)}" alt="" loading="lazy" decoding="async">` : `<div class="c-ph"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 4l13 30 33 3-25 22 8 32-29-17-29 17 8-32-25-22 33-3z"/></svg><b>Coming soon</b></div>`;
+    b.innerHTML = `<div class="c-wrap"><span class="c-badge">${esc(p.badge)}</span><div class="c-img">${img}</div></div><div class="c-info"><h3>${esc(p.title)}</h3><p>${esc(p.cat)}</p></div>`;
+    b.setAttribute("aria-label", `${p.title}, ${p.cat}. Open details`);
+    b.addEventListener("click", () => openModal(p, b));
+    if (fine && !reduce) {
+      b.addEventListener("pointermove", (e) => { if (e.pointerType !== "mouse") return; const r = b.getBoundingClientRect(), px = (e.clientX - r.left) / r.width - .5, py = (e.clientY - r.top) / r.height - .5; b.style.setProperty("--ry", (px * 12).toFixed(1) + "deg"); b.style.setProperty("--rx", (-py * 10).toFixed(1) + "deg"); });
+      b.addEventListener("pointerleave", () => { b.style.setProperty("--rx", "0deg"); b.style.setProperty("--ry", "0deg"); });
+    }
+    cards.append(b);
+  });
+}
+renderFilters(); renderCards();
+
+/* ===================== MODAL PROJECT ===================== */
+const modal = $("#modal"), mImg = $("#m-img"), mSoon = $("#m-soon");
+let curProj = null, curShot = 0, lastTrigger = null;
+const shotsOf = (p) => p.gallery || (p.image ? [{ caption: p.title, src: p.image, thumb: p.thumb }] : []);
+const pillHTML = (t) => { const l = toolLogos[t] || { fb: t.slice(0, 2), c: "#000" }; return `<span><i style="--c:${l.c}">${l.src ? `<img src="${esc(l.src)}" alt="" onerror="this.remove()">` : esc(l.fb)}</i>${esc(t)}</span>`; };
+function openModal(p, trigger) {
+  curProj = p; curShot = 0; lastTrigger = trigger;
+  $("#m-badge").textContent = p.badge; $("#m-title").textContent = p.title; $("#m-desc").textContent = p.desc;
+  const links = $("#m-links"); links.innerHTML = "";
+  [["live", "Open live"], ["github", "GitHub"], ["itch", "itch.io"]].forEach(([k, label]) => { if (p[k]) { const a = el("a", "btn" + (k === "live" ? " solid" : ""), `<span>${label}</span>`); a.href = p[k]; a.target = "_blank"; a.rel = "noopener"; links.append(a); } });
+  $("#m-tools").innerHTML = (p.tools || []).map(pillHTML).join(""); $("#m-tools-wrap").hidden = !(p.tools || []).length;
+  $("#m-feat").innerHTML = (p.features || []).map((f) => `<li>${esc(f)}</li>`).join(""); $("#m-feat-wrap").hidden = !(p.features || []).length;
+  const shots = shotsOf(p), strip = $("#m-strip"); strip.innerHTML = "";
+  if (shots.length > 1) shots.forEach((s, i) => { const b = el("button", "", `<img src="${esc(s.thumb || s.src)}" alt="">`); b.type = "button"; b.setAttribute("aria-label", s.caption); b.addEventListener("click", () => showShot(i)); strip.append(b); });
+  showShot(0, 0);
+  modal.hidden = false; document.body.classList.add("lock"); sfx.open();
+  $(".m-panel", modal).scrollTop = 0; $("#m-close").focus({ preventScroll: true });
+}
+function showShot(i, dir = 1) {
+  const shots = shotsOf(curProj), n = shots.length;
+  if (!n) { mImg.hidden = true; mSoon.hidden = false; $("#m-cap").textContent = "In progress"; $("#m-count").textContent = ""; $("#m-shot").textContent = ""; $("#m-prev").hidden = $("#m-next").hidden = true; return; }
+  mSoon.hidden = true; mImg.hidden = false;
+  curShot = (i + n) % n; const s = shots[curShot];
+  mImg.style.setProperty("--dir", dir >= 0 ? "40px" : "-40px"); mImg.style.animation = "none"; void mImg.offsetWidth; mImg.style.animation = "";
+  mImg.src = s.src; mImg.alt = `${curProj.title}: ${s.caption}`;
+  $("#m-cap").textContent = s.caption; $("#m-count").textContent = n > 1 ? `${curShot + 1} / ${n}` : ""; $("#m-shot").textContent = s.desc || "";
+  $("#m-prev").hidden = $("#m-next").hidden = n < 2;
+  $$("#m-strip button").forEach((b, k) => b.classList.toggle("on", k === curShot));
+}
+function closeModal(quiet) {
+  if (modal.hidden) return; modal.hidden = true; syncLock(); mImg.removeAttribute("src");
+  if (!quiet) { sfx.close(); lastTrigger?.focus({ preventScroll: true }); }
+}
+$("#m-close").addEventListener("click", () => closeModal());
+modal.addEventListener("click", (e) => { if (e.target === modal) closeModal(); });
+$("#m-prev").addEventListener("click", () => { showShot(curShot - 1, -1); sfx.tab(); });
+$("#m-next").addEventListener("click", () => { showShot(curShot + 1, 1); sfx.tab(); });
+
+/* ===================== SERTIFIKAT + LIGHTBOX ===================== */
+const lightbox = $("#lightbox"), lbImg = $("#lb-img");
+function openLightbox(src, alt) { lbImg.src = src; lbImg.alt = alt; lightbox.hidden = false; document.body.classList.add("lock"); sfx.open(); $(".lb-close", lightbox).focus({ preventScroll: true }); }
+function closeLightbox(quiet) { if (lightbox.hidden) return; lightbox.hidden = true; lbImg.removeAttribute("src"); syncLock(); if (!quiet) sfx.close(); }
+lightbox.addEventListener("click", (e) => { if (e.target === lightbox || e.target.closest(".lb-close")) closeLightbox(); });
+const certBox = $("#certs");
+achievements.forEach((a, i) => {
+  const b = el("button", "cert"); b.type = "button"; b.dataset.open = "1"; b.style.setProperty("--i", i); b.style.setProperty("--rot", rots[i % 4] + "deg");
+  b.innerHTML = `<div class="cert-img"><img src="${esc(a.thumb)}" alt="" loading="lazy" decoding="async"></div><div class="cert-body"><span class="badge">${esc(a.badge)}</span><h3>${esc(a.title)}</h3><p>${esc(a.org)}</p><time>${esc(a.date)}</time></div>`;
+  b.setAttribute("aria-label", `${a.title}. View certificate`);
+  b.addEventListener("click", () => openLightbox(a.image, a.title));
+  certBox.append(b);
+});
+
+/* ===================== TECH STACK ===================== */
+const stackBox = $("#stack"); let ti = 0;
+stackGroups.forEach((g) => {
+  const blk = el("div", "tech-block", `<h3>${esc(g.title)}</h3>`), grid = el("ul", "tech-grid");
+  g.items.forEach((it) => {
+    const l = it.t ? toolLogos[it.t] : it, li = el("li", "tech");
+    li.style.setProperty("--i", ti++);
+    const lb = el("span", "logo-box"); lb.style.setProperty("--c", l.c);
+    if (l.src) { const im = el("img"); im.src = l.src; im.alt = ""; im.addEventListener("error", () => { im.remove(); lb.textContent = l.fb; }); lb.append(im); } else lb.textContent = l.fb;
+    const tx = el("div", "", `<b>${esc(it.n)}</b>${it.s ? `<small>${esc(it.s)}</small>` : ""}`);
+    li.append(lb, tx); grid.append(li);
+  });
+  blk.append(grid); stackBox.append(blk);
+});
+
+/* ===================== KONTAK ===================== */
+const form = $("#contact-form"), formMsg = $("#form-msg"), sendBtn = $("#send-btn");
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  sendBtn.disabled = true; formMsg.className = "form-msg"; formMsg.textContent = "Sending...";
+  try {
+    const res = await fetch(form.action, { method: "POST", body: new FormData(form), headers: { Accept: "application/json" } });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !(data.success === true || data.success === "true")) throw new Error("fail");
+    form.reset(); formMsg.className = "form-msg ok"; formMsg.textContent = "Message sent! I'll reply by email.";
+    sfx.ok(); const r = sendBtn.getBoundingClientRect(); burst(r.left + r.width / 2, r.top, 30, { speed: 11, size: 13 }); slam("SENT!");
+  } catch (err) {
+    formMsg.className = "form-msg err"; formMsg.textContent = "Could not send. Please email me directly below.";
+  } finally { sendBtn.disabled = false; }
+});
+const copyBtn = $("#copy-mail");
+copyBtn.addEventListener("click", async () => {
+  const mail = $("#mail-link").textContent.trim(), label = copyBtn.firstElementChild;
+  try { await navigator.clipboard.writeText(mail); } catch (e) { const t = el("textarea"); t.value = mail; document.body.append(t); t.select(); try { document.execCommand("copy"); } catch (x) { } t.remove(); }
+  label.textContent = "Copied!"; const r = copyBtn.getBoundingClientRect(); burst(r.left + r.width / 2, r.top, 14); sfx.ok();
+  setTimeout(() => { label.textContent = "Copy email"; }, 1600);
+});
+
+/* ===================== KEYBOARD GLOBAL ===================== */
+addEventListener("keydown", (e) => {
+  if (e.key === "Escape") { if (!lightbox.hidden) closeLightbox(); else if (!modal.hidden) closeModal(); else if (curView) goTo("home"); }
+  if (!modal.hidden && lightbox.hidden) {
+    if (e.key === "ArrowRight" && !$("#m-next").hidden) $("#m-next").click();
+    if (e.key === "ArrowLeft" && !$("#m-prev").hidden) $("#m-prev").click();
+  }
+});
+
+// buka langsung dari link berhash, mis. /#contact
+if (viewMap[location.hash.slice(1)]) showView(location.hash.slice(1));
+else if (location.hash) history.replaceState(null, "", location.pathname + location.search);
