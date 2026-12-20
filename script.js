@@ -515,7 +515,7 @@ matchMedia("(max-width: 900px)").addEventListener("change", setHeroShapes);
 const menuLinks = $$("#p5menu a");
 const select = (a) => {
   menuLinks.forEach((m) => m.classList.toggle("sel", m === a));
-  $("#cmd-n").textContent = a.dataset.n; $("#cmd-sub").textContent = a.dataset.sub;
+  $("#cmd-sub").textContent = a.dataset.sub;
 };
 menuLinks.forEach((a) => { a.addEventListener("pointerenter", () => select(a)); a.addEventListener("focus", () => select(a)); });
 $("#p5menu").addEventListener("keydown", (e) => {
