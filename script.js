@@ -485,6 +485,22 @@ function setHeroShapes() {
   $(".hb-red").style.clipPath = poly(red);
 }
 setHeroShapes();
+
+/* Teks berjalan: kelompok diulang sampai lebih lebar dari layar, lalu digandakan, jadi putarannya mulus (infinity loop) tanpa ruang kosong */
+const TICKER = ["Game Developer", "Gameplay Programming", "Unity", "Pixel Art", "Web", "Graphic Design"];
+function buildTicker() {
+  const track = $("#tk-track"); if (!track) return;
+  const box = track.parentElement, g = el("div", "tk-group");
+  const add = () => TICKER.forEach((t) => { g.append(el("span", null, t), el("i", null, "★")); });
+  track.replaceChildren(g); add();
+  let guard = 0; while (g.offsetWidth < box.offsetWidth * 1.15 && guard++ < 10) add();
+  track.append(g.cloneNode(true));
+  track.style.animationDuration = Math.max(12, g.offsetWidth / 90).toFixed(1) + "s";
+}
+buildTicker();
+let tkTimer = 0;
+addEventListener("resize", () => { clearTimeout(tkTimer); tkTimer = setTimeout(buildTicker, 250); });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(buildTicker);
 matchMedia("(max-width: 900px)").addEventListener("change", setHeroShapes);
 
 // robekan kertas putih di atas section: dipakai bersama lewat variabel CSS
